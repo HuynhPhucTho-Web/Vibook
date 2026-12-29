@@ -351,12 +351,42 @@ service cloud.firestore {
         && resource.data.userId == request.auth.uid;
     }
 
-    /* ========= PRODUCTS (store) ========= */
+    /* ========= PRODUCTS (store / affiliate) ========= */
     match /Products/{productId} {
+      function isValidProductData(data) {
+        return data.name is string
+          && data.name.size() >= 1
+          && data.name.size() <= 250
+          && (data.price is int || data.price is float)
+          && data.price > 0
+          && (!data.keys().hasAny(['originalPrice']) || ((data.originalPrice is int || data.originalPrice is float) && data.originalPrice >= 0))
+          && (!data.keys().hasAny(['description']) || data.description is string)
+          && (!data.keys().hasAny(['category']) || data.category is string)
+          && (!data.keys().hasAny(['platform']) || data.platform in ['shopee', 'tiktok', 'lazada', 'tiki', 'amazon', 'other'])
+          && (!data.keys().hasAny(['affiliateUrl']) || (data.affiliateUrl is string && (data.affiliateUrl == '' || data.affiliateUrl.matches('^https?://.*'))))
+          && (!data.keys().hasAny(['badge']) || (data.badge is string && data.badge.size() <= 60))
+          && (!data.keys().hasAny(['imageUrl']) || data.imageUrl is string)
+          && (!data.keys().hasAny(['imageUrls']) || (data.imageUrls is list && data.imageUrls.size() <= 15))
+          && (!data.keys().hasAny(['status']) || data.status in ['active', 'inactive', 'hidden'])
+          && (!data.keys().hasAny(['productType']) || data.productType in ['affiliate', 'direct']);
+      }
+
       allow read: if true;
       allow create: if isSignedIn()
-        && request.resource.data.sellerId == request.auth.uid;
-      allow update, delete: if isSignedIn()
+        && request.resource.data.sellerId == request.auth.uid
+        && isValidProductData(request.resource.data)
+        && (!request.resource.data.keys().hasAny(['clickCount']) || request.resource.data.clickCount == 0);
+      allow update: if (
+          isSignedIn()
+          && resource.data.sellerId == request.auth.uid
+          && request.resource.data.sellerId == resource.data.sellerId
+          && isValidProductData(request.resource.data)
+        ) || (
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['clickCount'])
+          && request.resource.data.clickCount is int
+          && request.resource.data.clickCount == resource.data.get('clickCount', 0) + 1
+        );
+      allow delete: if isSignedIn()
         && resource.data.sellerId == request.auth.uid;
     }
 

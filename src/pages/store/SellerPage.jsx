@@ -1,24 +1,35 @@
-import React, { useState, useEffect, useContext } from 'react';
-import { Link } from 'react-router-dom';
-import { Plus, Edit3, Trash2, Package, ShoppingCart, DollarSign, ArrowLeft, MoreHorizontal, Calendar, Hash } from 'lucide-react';
-import { collection, getDocs, query, where, deleteDoc, doc } from 'firebase/firestore';
-import { getAuth, onAuthStateChanged } from 'firebase/auth';
-import { db } from '../../components/firebase';
-import { ThemeContext } from '../../context/ThemeContext';
-import '../../style/store/SellerPage.css';
+import React, { useState, useEffect, useContext } from "react";
+import { Link } from "react-router-dom";
+import {
+  Pencil,
+  Trash2,
+  Package,
+  MousePointerClick,
+  Eye,
+  ExternalLink,
+} from "lucide-react";
+import { collection, getDocs, query, where, deleteDoc, doc } from "firebase/firestore";
+import { getAuth, onAuthStateChanged } from "firebase/auth";
+import { toast } from "react-toastify";
+import { db } from "../../components/firebase";
+import { ThemeContext } from "../../context/ThemeContext";
+import { confirmDialog } from "../../utils/confirmDialog";
+import { getPlatformInfo, formatVND } from "../../utils/affiliate";
+import PageHeaderBanner from "../../components/PageHeaderBanner";
+import AddButton from "../../components/common/AddButton";
+import { getOptimizedCloudinaryUrl } from "../../utils/cloudinary";
 
 const SellerPage = () => {
   const { theme } = useContext(ThemeContext);
+  const isLight = theme === "light";
   const [products, setProducts] = useState([]);
-  const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState('products');
 
   useEffect(() => {
     const auth = getAuth();
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
       if (currentUser) {
-        loadSellerData(currentUser.uid);
+        loadSellerProducts(currentUser.uid);
       } else {
         setLoading(false);
       }
@@ -26,191 +37,260 @@ const SellerPage = () => {
     return () => unsubscribe();
   }, []);
 
-  const loadSellerData = async (sellerId) => {
+  const loadSellerProducts = async (sellerId) => {
     try {
-      const pQuery = query(collection(db, 'Products'), where('sellerId', '==', sellerId));
-      const oQuery = query(collection(db, 'Orders'), where('sellerId', '==', sellerId));
-      
-      const [pSnap, oSnap] = await Promise.all([getDocs(pQuery), getDocs(oQuery)]);
-      
-      setProducts(pSnap.docs.map(doc => ({ id: doc.id, ...doc.data() })));
-      setOrders(oSnap.docs.map(doc => ({ id: doc.id, ...doc.data() })));
+      const pQuery = query(collection(db, "Products"), where("sellerId", "==", sellerId));
+      const pSnap = await getDocs(pQuery);
+      setProducts(pSnap.docs.map((d) => ({ id: d.id, ...d.data() })));
     } catch (error) {
-      console.error(error);
+      console.error("Error loading seller products:", error);
+      toast.error("Không thể tải dữ liệu sản phẩm");
     } finally {
       setLoading(false);
     }
   };
 
   const handleDeleteProduct = async (id) => {
-    if (await confirmDialog('Bạn có chắc muốn xóa sản phẩm này?', { confirmText: 'Xóa' })) {
-      await deleteDoc(doc(db, 'Products', id));
-      setProducts(products.filter(p => p.id !== id));
+    const ok = await confirmDialog("Bạn có chắc muốn xóa sản phẩm này?", {
+      confirmText: "Xóa",
+    });
+    if (!ok) return;
+    try {
+      await deleteDoc(doc(db, "Products", id));
+      setProducts((prev) => prev.filter((p) => p.id !== id));
+      toast.success("Đã xóa sản phẩm");
+    } catch (error) {
+      console.error("Delete error:", error);
+      toast.error("Không thể xóa sản phẩm");
     }
   };
 
-  const getStatusStyle = (status) => {
-    const styles = {
-      active: 'bg-green-100 text-green-700',
-      pending: 'bg-yellow-100 text-yellow-700',
-      delivered: 'bg-blue-100 text-blue-700',
-      shipped: 'bg-purple-100 text-purple-700',
-      cancelled: 'bg-red-100 text-red-700',
-    };
-    return `px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${styles[status] || 'bg-gray-100 text-gray-700'}`;
-  };
+  const totalClicks = products.reduce((sum, p) => sum + (Number(p.clickCount) || 0), 0);
+  const activeCount = products.filter((p) => p.status !== "inactive" && p.status !== "hidden").length;
 
-  const isLight = theme === "light";
+  const surfaceCard = isLight
+    ? "bg-white border-slate-200/80 text-slate-900"
+    : "bg-[#1a1b22] border-[#2e2d39] text-[#e3e1ec]";
+  const subtleText = isLight ? "text-slate-500" : "text-[#a3a0b2]";
 
-  if (loading) return <div className={`flex justify-center items-center h-screen font-medium ${isLight ? "text-gray-500" : "text-gray-400"} ${isLight ? "bg-gray-50" : "bg-gray-900"}`}>Đang tải dữ liệu người bán...</div>;
+  if (loading) {
+    return (
+      <div className="w-full max-w-[1200px] mx-auto px-4 sm:px-6 py-16 text-center">
+        <p className={`text-sm ${subtleText}`}>Đang tải dữ liệu...</p>
+      </div>
+    );
+  }
 
   return (
-    <div className={`min-h-screen pb-20 ${isLight ? "bg-gray-50" : "bg-gray-900"}`}>
-      {/* Top Header */}
-      <div className={`${isLight ? "bg-white" : "bg-gray-800"} border-b sticky top-0 z-10`}>
-        <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <Link to="/market" className={`p-2 hover:${isLight ? "bg-gray-100" : "bg-gray-700"} rounded-full transition`}>
-              <ArrowLeft size={20} className={`${isLight ? "text-gray-600" : "text-gray-400"}`} />
-            </Link>
-            <h1 className={`text-xl font-bold ${isLight ? "text-gray-800" : "text-white"}`}>Kênh Người Bán</h1>
+    <div className="w-full max-w-[1200px] mx-auto px-4 sm:px-6 py-6 sm:py-8">
+      {/* Unified Page Header Banner */}
+      <PageHeaderBanner
+        backTo="/market"
+        icon={Package}
+        title="Kênh sản phẩm tiếp thị"
+        subtitle="SELLER HUB"
+        badge={`(${products.length})`}
+      >
+        <AddButton to="/manage-products?new=1" title="Thêm sản phẩm mới" />
+      </PageHeaderBanner>
+
+      {/* Stats */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+        <div className={`rounded-xl border p-4 flex items-center gap-3.5 ${surfaceCard}`}>
+          <div className="p-2.5 rounded-lg bg-[#8e54e9]/10 text-[#8e54e9]">
+            <Package className="w-5 h-5" />
           </div>
-          <Link to="/manage-products" className="bg-orange-600 hover:bg-orange-700 text-white px-4 py-2 rounded-lg font-bold flex items-center gap-2 transition shadow-lg shadow-orange-100 text-sm">
-            <Plus size={18} /> Thêm sản phẩm
-          </Link>
+          <div>
+            <div className={`text-xs ${subtleText}`}>Sản phẩm đã đăng</div>
+            <div className={`text-2xl font-bold tabular-nums ${isLight ? "text-slate-900" : "text-white"}`}>
+              {products.length}
+            </div>
+          </div>
+        </div>
+
+        <div className={`rounded-xl border p-4 flex items-center gap-3.5 ${surfaceCard}`}>
+          <div className="p-2.5 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+            <Eye className="w-5 h-5" />
+          </div>
+          <div>
+            <div className={`text-xs ${subtleText}`}>Đang hiển thị</div>
+            <div className={`text-2xl font-bold tabular-nums ${isLight ? "text-slate-900" : "text-white"}`}>
+              {activeCount}
+            </div>
+          </div>
+        </div>
+
+        <div className={`rounded-xl border p-4 flex items-center gap-3.5 ${surfaceCard}`}>
+          <div className="p-2.5 rounded-lg bg-[#ee4d2d]/10 text-[#ee4d2d]">
+            <MousePointerClick className="w-5 h-5" />
+          </div>
+          <div>
+            <div className={`text-xs ${subtleText}`}>Tổng lượt click</div>
+            <div className={`text-2xl font-bold tabular-nums ${isLight ? "text-slate-900" : "text-white"}`}>
+              {totalClicks.toLocaleString("vi-VN")}
+            </div>
+          </div>
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 mt-8">
-        {/* Stats Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-          {[
-            { label: 'Sản phẩm của tôi', value: products.length, icon: <Package className="text-blue-600" />, bg: 'bg-blue-50' },
-            { label: 'Đơn hàng mới', value: orders.length, icon: <ShoppingCart className="text-orange-600" />, bg: 'bg-orange-50' },
-            { label: 'Tổng doanh thu', value: `$${orders.reduce((s, o) => s + (o.total || 0), 0).toFixed(2)}`, icon: <DollarSign className="text-green-600" />, bg: 'bg-green-50' },
-          ].map((stat, i) => (
-            <div key={i} className={`${isLight ? "bg-white" : "bg-gray-800"} p-6 rounded-2xl shadow-sm border ${isLight ? "border-gray-100" : "border-gray-700"} flex items-center gap-5`}>
-              <div className={`${stat.bg} p-4 rounded-xl`}>{stat.icon}</div>
-              <div>
-                <p className={`text-sm font-medium ${isLight ? "text-gray-500" : "text-gray-400"}`}>{stat.label}</p>
-                <h3 className={`text-2xl font-black ${isLight ? "text-gray-800" : "text-white"}`}>{stat.value}</h3>
-              </div>
-            </div>
-          ))}
+      {/* Products Table */}
+      <div className={`rounded-xl border overflow-hidden ${surfaceCard}`}>
+        <div className="px-5 py-3.5 border-b border-slate-200/80 dark:border-[#2e2d39] flex items-center justify-between">
+          <h2 className={`text-sm font-bold ${isLight ? "text-slate-900" : "text-white"}`}>
+            Danh sách sản phẩm của bạn
+          </h2>
+          <Link
+            to="/manage-products"
+            className="text-xs font-medium text-[#8e54e9] hover:underline"
+          >
+            Mở trình quản lý đầy đủ
+          </Link>
         </div>
 
-        {/* Main Content Card */}
-        <div className={`${isLight ? "bg-white" : "bg-gray-800"} rounded-2xl shadow-sm border ${isLight ? "border-gray-100" : "border-gray-700"} overflow-hidden`}>
-          <div className={`flex border-b ${isLight ? "bg-gray-50/50" : "bg-gray-700/50"}`}>
-            {['products', 'orders'].map((tab) => (
-              <button
-                key={tab}
-                onClick={() => setActiveTab(tab)}
-                className={`px-8 py-4 text-sm font-bold transition-all relative ${
-                  activeTab === tab ? 'text-orange-600 bg-white' : `${isLight ? 'text-gray-500 hover:text-gray-700' : 'text-gray-400 hover:text-gray-300'}`
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse">
+            <thead>
+              <tr
+                className={`text-[11px] font-semibold uppercase tracking-wider border-b ${
+                  isLight
+                    ? "bg-slate-50 text-slate-500 border-slate-200/80"
+                    : "bg-[#12131a] text-[#8d89a0] border-[#2e2d39]"
                 }`}
               >
-                {tab === 'products' ? 'Quản lý sản phẩm' : 'Đơn hàng đã nhận'}
-                {activeTab === tab && <div className="absolute bottom-0 left-0 right-0 h-1 bg-orange-600 rounded-t-full" />}
-              </button>
-            ))}
-          </div>
-
-          <div className="p-6">
-            {activeTab === 'products' ? (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left">
-                  <thead>
-                    <tr className={`${isLight ? "text-gray-400" : "text-gray-500"} text-xs uppercase tracking-wider border-b`}>
-                      <th className="pb-4 font-semibold px-2">Thông tin sản phẩm</th>
-                      <th className="pb-4 font-semibold">Danh mục</th>
-                      <th className="pb-4 font-semibold">Giá</th>
-                      <th className="pb-4 font-semibold">Kho hàng</th>
-                      <th className="pb-4 font-semibold">Trạng thái</th>
-                      <th className="pb-4 font-semibold text-center">Thao tác</th>
-                    </tr>
-                  </thead>
-                  <tbody className={`divide-y ${isLight ? "divide-gray-50" : "divide-gray-700"}`}>
-                    {products.map((p) => (
-                      <tr key={p.id} className={`group hover:${isLight ? "bg-gray-50/80" : "bg-gray-700/50"} transition-colors`}>
-                        <td className="py-4 px-2">
-                          <div className="flex items-center gap-3">
-                            <img src={p.imageUrl} alt="" className="w-14 h-14 rounded-xl object-cover border border-gray-100" />
-                            <div className="flex flex-col">
-                              <span className={`font-bold text-sm ${isLight ? "text-gray-800" : "text-white"}`}>{p.name}</span>
-                              <span className={`text-[10px] font-mono ${isLight ? "text-gray-400" : "text-gray-500"}`}>ID: {p.id.slice(0,8).toUpperCase()}</span>
-                            </div>
-                          </div>
-                        </td>
-                        <td className="py-4"><span className={`text-xs px-2 py-1 rounded ${isLight ? "bg-gray-100 text-gray-600" : "bg-gray-700 text-gray-300"}`}>{p.category}</span></td>
-                        <td className={`py-4 font-black ${isLight ? "text-gray-800" : "text-white"}`}>${p.price?.toFixed(2)}</td>
-                        <td className="py-4">
-                          <div className="flex flex-col">
-                            <span className={`text-sm font-bold ${Number(p.stock) < 5 ? 'text-red-500' : (isLight ? 'text-gray-700' : 'text-gray-300')}`}>
-                              {p.stock || 0} sản phẩm
+                <th className="py-3 px-4">Sản phẩm</th>
+                <th className="py-3 px-3">Sàn</th>
+                <th className="py-3 px-3">Giá (VNĐ)</th>
+                <th className="py-3 px-3 text-right">Lượt click</th>
+                <th className="py-3 px-3">Trạng thái</th>
+                <th className="py-3 px-4 text-right">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100 dark:divide-[#2e2d39]">
+              {products.length === 0 ? (
+                <tr>
+                  <td colSpan="6" className={`py-12 px-4 text-center text-sm ${subtleText}`}>
+                    Chưa có sản phẩm nào.{" "}
+                    <Link to="/manage-products?new=1" className="text-[#8e54e9] font-medium hover:underline">
+                      Đăng ngay
+                    </Link>
+                  </td>
+                </tr>
+              ) : (
+                products.map((p) => {
+                  const platform = getPlatformInfo(p.platform);
+                  return (
+                    <tr
+                      key={p.id}
+                      className={isLight ? "hover:bg-slate-50/70" : "hover:bg-[#23242e]/60"}
+                    >
+                      <td className="py-3 px-4">
+                        <div className="flex items-center gap-3 min-w-[200px]">
+                          <img
+                            src={
+                              p.imageUrl
+                                ? getOptimizedCloudinaryUrl(p.imageUrl, 120)
+                                : "https://via.placeholder.com/80?text=No+Img"
+                            }
+                            alt={p.name}
+                            className={`w-11 h-11 rounded-lg object-cover border flex-shrink-0 ${
+                              isLight ? "border-slate-200" : "border-[#2e2d39]"
+                            }`}
+                          />
+                          <div className="min-w-0">
+                            <Link
+                              to={`/product/${p.id}`}
+                              className={`text-sm font-semibold hover:text-[#8e54e9] truncate block max-w-[240px] ${
+                                isLight ? "text-slate-900" : "text-white"
+                              }`}
+                            >
+                              {p.name}
+                            </Link>
+                            <span className={`text-[11px] ${subtleText}`}>
+                              {p.category || "Khác"}
                             </span>
-                            {Number(p.stock) < 5 && <span className="text-[9px] text-red-400 italic">Sắp hết hàng!</span>}
                           </div>
-                        </td>
-                        <td className="py-4"><span className={getStatusStyle(p.status || 'active')}>{p.status || 'Active'}</span></td>
-                        <td className="py-4">
-                          <div className="flex justify-center gap-1">
-                            <Link to={`/manage-products?edit=${p.id}`} className={`p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition`} title="Sửa"><Edit3 size={16} /></Link>
-                            <button onClick={() => handleDeleteProduct(p.id)} className={`p-2 text-red-600 hover:bg-red-50 rounded-lg transition`} title="Xóa"><Trash2 size={16} /></button>
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            ) : (
-              /* Orders View */
-              <div className="overflow-x-auto">
-                 <table className="w-full text-left">
-                  <thead>
-                    <tr className={`${isLight ? "text-gray-400" : "text-gray-500"} text-xs uppercase tracking-wider border-b`}>
-                      <th className="pb-4 font-semibold px-2">Đơn hàng</th>
-                      <th className="pb-4 font-semibold">Khách hàng</th>
-                      <th className="pb-4 font-semibold">Thời gian</th>
-                      <th className="pb-4 font-semibold">Tổng tiền</th>
-                      <th className="pb-4 font-semibold">Trạng thái</th>
-                      <th className="pb-4 font-semibold text-center">Hành động</th>
+                        </div>
+                      </td>
+                      <td className="py-3 px-3 whitespace-nowrap">
+                        <span
+                          className={`px-2 py-0.5 text-[11px] font-medium rounded border ${platform.badgeClass}`}
+                        >
+                          {platform.label}
+                        </span>
+                      </td>
+                      <td
+                        className={`py-3 px-3 text-sm font-semibold tabular-nums whitespace-nowrap ${
+                          isLight ? "text-slate-900" : "text-white"
+                        }`}
+                      >
+                        {formatVND(p.price)}
+                      </td>
+                      <td className={`py-3 px-3 text-sm text-right tabular-nums whitespace-nowrap ${subtleText}`}>
+                        {(Number(p.clickCount) || 0).toLocaleString("vi-VN")}
+                      </td>
+                      <td className="py-3 px-3 whitespace-nowrap">
+                        <span
+                          className={`px-2 py-0.5 text-[11px] font-medium rounded-full ${
+                            p.status === "inactive"
+                              ? isLight
+                                ? "bg-slate-100 text-slate-600"
+                                : "bg-[#242530] text-[#8d89a0]"
+                              : isLight
+                              ? "bg-emerald-50 text-emerald-700"
+                              : "bg-emerald-500/15 text-emerald-300"
+                          }`}
+                        >
+                          {p.status === "inactive" ? "Tạm ẩn" : "Đang hiện"}
+                        </span>
+                      </td>
+                      <td className="py-3 px-4 whitespace-nowrap">
+                        <div className="flex items-center justify-end gap-1">
+                          {p.affiliateUrl && (
+                            <a
+                              href={p.affiliateUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              title="Mở liên kết"
+                              className={`p-1.5 rounded-lg transition-colors ${
+                                isLight
+                                  ? "text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+                                  : "text-[#a3a0b2] hover:bg-[#2a2b37] hover:text-white"
+                              }`}
+                            >
+                              <ExternalLink className="w-4 h-4" />
+                            </a>
+                          )}
+                          <Link
+                            to={`/manage-products?edit=${p.id}`}
+                            title="Sửa"
+                            className={`p-1.5 rounded-lg transition-colors ${
+                              isLight
+                                ? "text-slate-500 hover:bg-purple-50 hover:text-[#8e54e9]"
+                                : "text-[#a3a0b2] hover:bg-purple-500/15 hover:text-[#d5baff]"
+                            }`}
+                          >
+                            <Pencil className="w-4 h-4" />
+                          </Link>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteProduct(p.id)}
+                            title="Xóa"
+                            className={`p-1.5 rounded-lg transition-colors ${
+                              isLight
+                                ? "text-slate-500 hover:bg-red-50 hover:text-red-600"
+                                : "text-[#a3a0b2] hover:bg-red-500/15 hover:text-red-400"
+                            }`}
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
+                      </td>
                     </tr>
-                  </thead>
-                  <tbody className={`divide-y ${isLight ? "divide-gray-50" : "divide-gray-700"}`}>
-                    {orders.map((o) => (
-                      <tr key={o.id} className={`hover:${isLight ? "bg-gray-50/80" : "bg-gray-700/50"} transition-colors`}>
-                        <td className="py-4 px-2">
-                           <div className="flex items-center gap-2">
-                              <Hash size={14} className={`${isLight ? "text-gray-400" : "text-gray-500"}`} />
-                              <span className={`font-mono text-xs font-bold uppercase ${isLight ? "text-gray-500" : "text-gray-400"}`}>{o.id.slice(0,8)}</span>
-                           </div>
-                        </td>
-                        <td className="py-4">
-                          <div className="flex flex-col">
-                            <span className={`font-bold text-sm ${isLight ? "text-gray-800" : "text-white"}`}>{o.customerName || 'Người mua ẩn danh'}</span>
-                            <span className={`text-[11px] ${isLight ? "text-gray-400" : "text-gray-500"}`}>{o.customerEmail || 'no-email@market.com'}</span>
-                          </div>
-                        </td>
-                        <td className={`py-4 text-xs flex items-center gap-1 ${isLight ? "text-gray-500" : "text-gray-400"}`}>
-                          <Calendar size={12} />
-                          {o.createdAt?.seconds ? new Date(o.createdAt.seconds * 1000).toLocaleDateString('vi-VN') : 'Mới đây'}
-                        </td>
-                        <td className="py-4 font-black text-orange-600">${o.total?.toFixed(2)}</td>
-                        <td className="py-4"><span className={getStatusStyle(o.status || 'pending')}>{o.status || 'Pending'}</span></td>
-                        <td className="py-4 text-center">
-                           <button className={`p-2 hover:${isLight ? "bg-gray-100" : "bg-gray-700"} rounded-lg transition ${isLight ? "text-gray-400" : "text-gray-500"}`} title="Xem chi tiết">
-                              <MoreHorizontal size={20} />
-                           </button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </div>
+                  );
+                })
+              )}
+            </tbody>
+          </table>
         </div>
       </div>
     </div>

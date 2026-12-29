@@ -31,6 +31,13 @@ if (_cachedGeminiRaw && !["gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-fl
 }
 
 /**
+ * Lấy Groq API Key do người dùng tự nhập (không trả về key từ .env để tránh lộ lên UI)
+ */
+export const getUserGroqApiKey = () => {
+  return localStorage.getItem("vibook_groq_api_key") || "";
+};
+
+/**
  * Lấy Groq API Key từ localStorage hoặc .env (VITE_GROQ_API_KEY)
  */
 export const getStoredGroqApiKey = () => {
@@ -102,6 +109,13 @@ export const getActiveGroqModel = async (apiKey) => {
   cachedGroqModel = "llama-3.1-8b-instant";
   sessionStorage.setItem("vibook_active_groq_model", cachedGroqModel);
   return cachedGroqModel;
+};
+
+/**
+ * Lấy Gemini API Key do người dùng tự nhập (không trả về key từ .env để tránh lộ lên UI)
+ */
+export const getUserApiKey = () => {
+  return localStorage.getItem("vibook_gemini_api_key") || "";
 };
 
 /**

@@ -37,6 +37,7 @@ import BlogFormModal from "../../components/blog/BlogFormModal";
 import AdSense from "../../components/AdSense";
 import { FaHeart, FaPlus, FaNewspaper } from "react-icons/fa";
 import PageHeaderBanner from "../../components/PageHeaderBanner";
+import AddButton from "../../components/common/AddButton";
 import "../../style/Blog.css";
 
 const formats = [
@@ -1208,16 +1209,17 @@ const BlogPages = () => {
         />
       )}
 
-      {/* List view */}
-      {!isDetailView && (
-        <div className="w-full max-w-[1200px] mx-auto">
-          {/* Standardized Page Header Banner */}
-          <PageHeaderBanner
-            icon={FaNewspaper}
-            title={t("blogListTitle") || "Blog & Tin tức"}
-            subtitle="BLOG HUB"
-            badge={posts?.length ? `(${filteredPosts?.length || posts.length})` : null}
-          >
+      {/* Unified Page Header Banner (kept visible on detail view with back arrow) */}
+      <div className="w-full max-w-[1200px] mx-auto">
+        <PageHeaderBanner
+          icon={FaNewspaper}
+          title={t("blogListTitle") || "Blog & Tin tức"}
+          subtitle="BLOG HUB"
+          badge={!isDetailView && posts?.length ? `(${filteredPosts?.length || posts.length})` : null}
+          onBack={isDetailView ? () => navigate("/blog") : undefined}
+        >
+          {!isDetailView && (
+            <>
             {/* Category Select */}
             <select
               value={selectedCategory || ""}
@@ -1268,16 +1270,19 @@ const BlogPages = () => {
 
             {/* Add Post Button */}
             {auth.currentUser && (
-              <button
-                type="button"
+              <AddButton
                 onClick={openAddModal}
-                className="px-2 sm:px-3 py-1.5 rounded-lg bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-semibold text-xs shadow-md shadow-purple-500/20 flex items-center justify-center gap-1 transition-all duration-200 cursor-pointer whitespace-nowrap"
-              >
-                <FaPlus size={11} className="flex-shrink-0" />
-                <span className="truncate">{language === "vi" ? "Tạo" : "Create"}</span>
-              </button>
+                title={language === "vi" ? "Tạo bài viết mới" : "Create post"}
+              />
             )}
-          </PageHeaderBanner>
+            </>
+          )}
+        </PageHeaderBanner>
+      </div>
+
+      {/* List view */}
+      {!isDetailView && (
+        <div className="w-full max-w-[1200px] mx-auto">
 
           {searchTerm && (
             <div className="search-banner mb-4 d-flex align-items-center justify-content-between p-3 rounded-3" style={{ background: "rgba(142, 84, 233, 0.08)", border: "1px solid var(--vb-glass-border, rgba(255,255,255,0.08))", backdropFilter: "blur(8px)", color: "var(--app-text)" }}>

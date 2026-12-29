@@ -188,3 +188,109 @@
     position: static !important;
   }
 }
+
+/* ==========================================================================
+   Compact Layout Overrides (keep sections, buttons & inputs tight)
+   ========================================================================== */
+.cockpit-page .text-headline-lg {
+  font-size: 18px;
+  line-height: 24px;
+}
+
+.cockpit-page .cockpit-switch {
+  width: 38px;
+  height: 20px;
+}
+
+.cockpit-page .cockpit-switch::after {
+  width: 16px;
+  height: 16px;
+  top: 2px;
+  left: 2px;
+}
+
+.cockpit-page .cockpit-switch.is-checked::after {
+  transform: translateX(18px);
+}
+
+.cockpit-page .settings-nav-item {
+  padding: 7px 10px !important;
+  gap: 8px !important;
+  border-radius: 10px !important;
+}
+
+.cockpit-page .settings-nav-item .material-symbols-outlined {
+  font-size: 18px !important;
+}
+
+.cockpit-page .settings-nav-item .text-sm {
+  font-size: 13px !important;
+}
+
+.cockpit-page section .p-6,
+.cockpit-page section .sm\:p-8,
+.cockpit-page section .p-7,
+.cockpit-page section .sm\:p-7,
+.cockpit-page section .p-5 {
+  padding: 14px 16px !important;
+}
+
+.cockpit-page section .rounded-3xl {
+  border-radius: 14px !important;
+}
+
+.cockpit-page section .rounded-2xl {
+  border-radius: 12px !important;
+}
+
+.cockpit-page section .space-y-6 > :not([hidden]) ~ :not([hidden]) {
+  margin-top: 12px !important;
+}
+
+.cockpit-page section .gap-6 {
+  gap: 12px !important;
+}
+
+.cockpit-page input[type="text"],
+.cockpit-page input[type="password"],
+.cockpit-page input[type="email"],
+.cockpit-page select {
+  padding-top: 7px !important;
+  padding-bottom: 7px !important;
+  padding-left: 11px !important;
+  font-size: 13px !important;
+  border-radius: 10px !important;
+}
+
+.cockpit-page section button:not(.cockpit-switch) {
+  font-size: 12.5px;
+}
+
+.cockpit-page section button:not(.cockpit-switch).py-3,
+.cockpit-page section button:not(.cockpit-switch).py-3\.5,
+.cockpit-page section button:not(.cockpit-switch).py-4 {
+  padding-top: 7px !important;
+  padding-bottom: 7px !important;
+}
+
+.cockpit-page section button:not(.cockpit-switch).px-6,
+.cockpit-page section button:not(.cockpit-switch).px-8 {
+  padding-left: 14px !important;
+  padding-right: 14px !important;
+}
+
+.cockpit-page section .h-28,
+.cockpit-page section .h-24 {
+  height: 4.5rem !important;
+}
+
+.cockpit-page section .text-lg {
+  font-size: 15px !important;
+  line-height: 20px !important;
+}
+
+.cockpit-page section .w-12.h-12,
+.cockpit-page section .w-14.h-14 {
+  width: 36px !important;
+  height: 36px !important;
+}

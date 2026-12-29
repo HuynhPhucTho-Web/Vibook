@@ -9,6 +9,7 @@ import { ThemeContext } from "../context/ThemeContext";
 import { LanguageContext } from '../context/LanguageContext';
 import { FaPlus, FaTimes, FaGamepad, FaEllipsisV, FaEdit, FaTrash, FaCheck, FaUpload } from "react-icons/fa";
 import PageHeaderBanner from "../components/PageHeaderBanner";
+import AddButton from "../components/common/AddButton";
 import RightSideDrawer from "../components/common/RightSideDrawer";
 import { Search } from "lucide-react";
 import { requireLogin } from "../utils/requireLogin";
@@ -239,8 +240,7 @@ const Games = () => {
           subtitle="GAMING HUB"
           badge={`(${games.length})`}
         >
-          <button
-            type="button"
+          <AddButton
             onClick={() => {
               if (
                 !requireLogin({
@@ -252,11 +252,8 @@ const Games = () => {
               }
               setShowCreateModal(true);
             }}
-            className="vb-btn vb-btn--primary !min-h-[34px] !py-1.5 !text-xs sm:!text-sm"
-          >
-            <FaPlus size={14} />
-            <span>{language === "vi" ? "Tạo" : "Create"}</span>
-          </button>
+            title={language === "vi" ? "Tạo trò chơi mới" : "Create game"}
+          />
         </PageHeaderBanner>
 
         {/* Create Game Drawer */}

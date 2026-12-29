@@ -1,148 +1,291 @@
-import React, { useContext } from 'react';
-import { Link } from 'react-router-dom';
-import { Trash2, Plus, Minus, ShoppingBag, ArrowLeft, ShieldCheck, Ticket } from 'lucide-react';
-import { useCart } from '../../context/CartContext';
-import { ThemeContext } from '../../context/ThemeContext';
-import { LanguageContext } from '../../context/LanguageContext';
+import React, { useContext } from "react";
+import { Link } from "react-router-dom";
+import {
+  Trash2,
+  Plus,
+  Minus,
+  ShoppingBag,
+  ShoppingCart,
+  ExternalLink,
+  Info,
+} from "lucide-react";
+import { useCart } from "../../context/CartContext";
+import { ThemeContext } from "../../context/ThemeContext";
+import { confirmDialog } from "../../utils/confirmDialog";
+import PageHeaderBanner from "../../components/PageHeaderBanner";
+import {
+  getPlatformInfo,
+  formatVND,
+  trackAffiliateClick,
+} from "../../utils/affiliate";
+import { getOptimizedCloudinaryUrl } from "../../utils/cloudinary";
 
 const CartPage = () => {
   const { theme } = useContext(ThemeContext);
-  const { t } = useContext(LanguageContext);
+  const { cart, updateQuantity, removeFromCart, getTotalPrice, loading } =
+    useCart();
+  const isLight = theme === "light";
 
-  // Sửa lại các biến lấy từ Context cho đúng tên
-  const { cart, updateQuantity, removeFromCart, getTotalPrice, loading } = useCart();
-
-  // Tính toán lại các giá trị dựa trên biến đúng
   const cartItems = cart || [];
   const subtotal = getTotalPrice ? getTotalPrice() : 0;
 
+  const surfaceCard = isLight
+    ? "bg-white border-slate-200/80 text-slate-900"
+    : "bg-[#1a1b22] border-[#2e2d39] text-[#e3e1ec]";
+  const subtleText = isLight ? "text-slate-500" : "text-[#a3a0b2]";
+
   const handleRemoveItem = async (id) => {
-    if (await confirmDialog(t("removeItemConfirm"), { confirmText: t("remove") || "Xóa" })) {
+    const ok = await confirmDialog("Xóa sản phẩm này khỏi giỏ hàng?", {
+      confirmText: "Xóa",
+    });
+    if (ok) {
       removeFromCart(id);
     }
   };
 
-  if (loading) return (
-    <div className="flex justify-center items-center h-screen space-x-2">
-      <div className="w-3 h-3 bg-orange-600 rounded-full animate-bounce"></div>
-      <div className="w-3 h-3 bg-orange-600 rounded-full animate-bounce [animation-delay:-0.3s]"></div>
-      <div className="w-3 h-3 bg-orange-600 rounded-full animate-bounce [animation-delay:-0.5s]"></div>
-    </div>
-  );
-
-  if (cartItems.length === 0) return (
-    <div className={`min-h-screen flex flex-col items-center justify-center p-4 ${theme === "light" ? "bg-gray-50" : "bg-gray-900"}`}>
-      <div className={`p-10 rounded-3xl shadow-sm text-center max-w-md w-full border ${theme === "light" ? "bg-white border-gray-100" : "bg-gray-800 border-gray-700"}`}>
-        <div className={`w-24 h-24 rounded-full flex items-center justify-center mx-auto mb-6 ${theme === "light" ? "bg-orange-50" : "bg-orange-900/20"}`}>
-          <ShoppingBag size={48} className={theme === "light" ? "text-orange-500" : "text-orange-400"} />
-        </div>
-        <h2 className={`text-2xl font-bold mb-2 ${theme === "light" ? "text-gray-800" : "text-white"}`}>{t("emptyCart")}</h2>
-        <p className={`mb-8 ${theme === "light" ? "text-gray-500" : "text-gray-400"}`}>{t("emptyCartMessage")}</p>
-        <Link to="/market" className="block w-full bg-orange-600 text-white py-4 rounded-xl font-bold hover:bg-orange-700 transition shadow-lg shadow-orange-200">
-          {t("shopNow")}
-        </Link>
+  if (loading) {
+    return (
+      <div className="w-full max-w-[1200px] mx-auto px-4 sm:px-6 py-16 text-center">
+        <p className={`text-sm ${subtleText}`}>Đang tải giỏ hàng...</p>
       </div>
-    </div>
-  );
+    );
+  }
+
+  if (cartItems.length === 0) {
+    return (
+      <div className="w-full max-w-[1200px] mx-auto px-4 sm:px-6 py-16">
+        <div
+          className={`max-w-md mx-auto rounded-xl border p-10 text-center ${surfaceCard}`}
+        >
+          <div
+            className={`w-14 h-14 rounded-full flex items-center justify-center mx-auto mb-4 ${
+              isLight ? "bg-slate-100 text-slate-400" : "bg-[#242530] text-[#8d89a0]"
+            }`}
+          >
+            <ShoppingBag className="w-7 h-7" />
+          </div>
+          <h2
+            className={`text-lg font-bold mb-1.5 ${
+              isLight ? "text-slate-900" : "text-white"
+            }`}
+          >
+            Giỏ hàng đang trống
+          </h2>
+          <p className={`text-sm mb-6 ${subtleText}`}>
+            Lưu các sản phẩm bạn quan tâm để dễ so sánh và mở mua sau.
+          </p>
+          <Link
+            to="/market"
+            className="inline-flex items-center justify-center w-full py-2.5 px-4 rounded-lg text-sm font-semibold bg-[#8e54e9] hover:bg-[#7c43d6] text-white transition-colors"
+          >
+            Khám phá cửa hàng
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className={`min-h-screen pb-20 ${theme === "light" ? "bg-[#fcfcfc]" : "bg-gray-900"}`}>
-      <div className={`border-b sticky top-0 z-20 ${theme === "light" ? "bg-white" : "bg-gray-800"}`}>
-        <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <Link to="/market" className={`p-2 rounded-full transition ${theme === "light" ? "hover:bg-gray-100 text-gray-600" : "hover:bg-gray-700 text-gray-300"}`}>
-              <ArrowLeft size={20} />
-            </Link>
-            <h1 className={`text-xl font-bold ${theme === "light" ? "text-gray-800" : "text-white"}`}>{t("cart")} ({cartItems.length})</h1>
-          </div>
-        </div>
-      </div>
+    <div className="w-full max-w-[1200px] mx-auto px-4 sm:px-6 py-6 sm:py-8">
+      {/* Unified Page Header Banner with back arrow before icon */}
+      <PageHeaderBanner
+        backTo="/market"
+        icon={ShoppingCart}
+        title="Giỏ hàng"
+        subtitle="MARKET HUB"
+        badge={`(${cartItems.length})`}
+      />
 
-      <div className="max-w-6xl mx-auto px-4 mt-8">
-        <div className="flex flex-col lg:flex-row gap-8">
-          <div className="flex-1 space-y-4">
-            {cartItems.map((item) => (
-              <div key={item.id} className={`p-5 rounded-2xl flex justify-center border shadow-sm flex gap-4 md:gap-6 group transition-all ${theme === "light" ? "bg-white border-gray-100 hover:border-orange-200" : "bg-gray-800 border-gray-700 hover:border-orange-600"}`}>
-                <div className={`w-24 h-24 md:w-32 md:h-32 rounded-xl overflow-hidden flex-shrink-0 border ${theme === "light" ? "bg-gray-50 border-gray-50" : "bg-gray-700 border-gray-600"}`}>
+      <div className="flex flex-col lg:flex-row gap-6">
+        {/* Cart items */}
+        <div className="flex-1 space-y-3">
+          {cartItems.map((item) => {
+            const platform = getPlatformInfo(item.platform);
+            const hasAffiliateUrl = Boolean(item.affiliateUrl);
+
+            return (
+              <div
+                key={item.id}
+                className={`rounded-xl border p-4 flex gap-4 transition-colors ${surfaceCard}`}
+              >
+                <Link
+                  to={`/product/${item.id}`}
+                  className={`w-24 h-24 rounded-lg overflow-hidden flex-shrink-0 border ${
+                    isLight
+                      ? "bg-slate-50 border-slate-100"
+                      : "bg-[#12131a] border-[#2e2d39]"
+                  }`}
+                >
                   <img
-                    src={item.imageUrl || '/placeholder-product.jpg'}
+                    src={
+                      item.imageUrl
+                        ? getOptimizedCloudinaryUrl(item.imageUrl, 240)
+                        : "https://via.placeholder.com/200?text=No+Image"
+                    }
                     alt={item.name}
-                    className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                    className="w-full h-full object-cover"
                   />
-                </div>
+                </Link>
 
-                <div className="flex-1 flex flex-col justify-between py-1">
-                  <div className="flex justify-between items-start">
-                    <div>
-                      <h3 className={`font-bold md:text-lg line-clamp-1 ${theme === "light" ? "text-gray-800" : "text-white"}`}>{item.name}</h3>
-                      <p className={`text-sm mt-1 uppercase tracking-tight ${theme === "light" ? "text-gray-400" : "text-gray-500"}`}>{item.category || t("defaultCategory")}</p>
+                <div className="flex-1 min-w-0 flex flex-col justify-between">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2 mb-1">
+                        <span
+                          className={`px-2 py-0.5 text-[10.5px] font-medium rounded border ${platform.badgeClass}`}
+                        >
+                          {platform.label}
+                        </span>
+                        {item.category && (
+                          <span className={`text-[11px] ${subtleText}`}>
+                            {item.category}
+                          </span>
+                        )}
+                      </div>
+                      <Link
+                        to={`/product/${item.id}`}
+                        className={`text-sm sm:text-base font-semibold line-clamp-1 hover:text-[#8e54e9] transition-colors ${
+                          isLight ? "text-slate-900" : "text-white"
+                        }`}
+                      >
+                        {item.name}
+                      </Link>
                     </div>
+
                     <button
+                      type="button"
                       onClick={() => handleRemoveItem(item.id)}
-                      className={`transition p-1 ${theme === "light" ? "text-gray-300 hover:text-red-500" : "text-gray-400 hover:text-red-400"}`}
+                      aria-label={`Xóa ${item.name}`}
+                      className={`p-1.5 rounded-lg transition-colors ${
+                        isLight
+                          ? "text-slate-400 hover:text-red-600 hover:bg-red-50"
+                          : "text-[#8d89a0] hover:text-red-400 hover:bg-red-500/10"
+                      }`}
                     >
-                      <Trash2 size={20} />
+                      <Trash2 className="w-4 h-4" />
                     </button>
                   </div>
 
-                  <div className="flex justify-between items-end mt-4">
-                    <div className="text-orange-600 font-black text-lg md:text-xl">
-                      ${item.price?.toLocaleString()}
+                  <div className="flex flex-wrap items-center justify-between gap-3 mt-3">
+                    <div className="flex items-center gap-3">
+                      <span
+                        className={`text-base font-bold tabular-nums ${
+                          platform.id === "shopee"
+                            ? "text-[#ee4d2d]"
+                            : isLight
+                            ? "text-slate-900"
+                            : "text-white"
+                        }`}
+                      >
+                        {formatVND(item.price)}
+                      </span>
+
+                      <div
+                        className={`inline-flex items-center rounded-lg border ${
+                          isLight
+                            ? "bg-slate-50 border-slate-200"
+                            : "bg-[#12131a] border-[#2e2d39]"
+                        }`}
+                      >
+                        <button
+                          type="button"
+                          onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                          disabled={item.quantity <= 1}
+                          className="p-1.5 disabled:opacity-30 hover:text-[#8e54e9]"
+                        >
+                          <Minus className="w-3.5 h-3.5" />
+                        </button>
+                        <span className="w-8 text-center text-xs font-semibold tabular-nums">
+                          {item.quantity}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                          className="p-1.5 hover:text-[#8e54e9]"
+                        >
+                          <Plus className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
                     </div>
 
-                    <div className={`flex items-center rounded-lg p-1 border ${theme === "light" ? "bg-gray-50 border-gray-200" : "bg-gray-700 border-gray-600"}`}>
-                      <button
-                        onClick={() => updateQuantity(item.id, item.quantity - 1)}
-                        className={`p-1.5 rounded-md transition ${item.quantity <= 1 ? 'text-gray-300' : theme === "light" ? 'hover:bg-white text-gray-600 shadow-sm' : 'hover:bg-gray-600 text-gray-300 shadow-sm'}`}
-                        disabled={item.quantity <= 1}
+                    {hasAffiliateUrl && (
+                      <a
+                        href={item.affiliateUrl}
+                        target="_blank"
+                        rel="noopener noreferrer sponsored"
+                        onClick={() => trackAffiliateClick(item.id)}
+                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-white transition-colors ${
+                          platform.id === "shopee"
+                            ? "bg-[#ee4d2d] hover:bg-[#d73d1e]"
+                            : "bg-[#8e54e9] hover:bg-[#7c43d6]"
+                        }`}
                       >
-                        <Minus size={14} />
-                      </button>
-                      <span className={`w-10 text-center font-bold text-sm ${theme === "light" ? "text-gray-800" : "text-white"}`}>{item.quantity}</span>
-                      <button
-                        onClick={() => updateQuantity(item.id, item.quantity + 1)}
-                        className={`p-1.5 rounded-md transition ${theme === "light" ? "hover:bg-white text-gray-600 shadow-sm" : "hover:bg-gray-600 text-gray-300 shadow-sm"}`}
-                      >
-                        <Plus size={14} />
-                      </button>
-                    </div>
+                        <span>{platform.cta}</span>
+                        <ExternalLink className="w-3.5 h-3.5" />
+                      </a>
+                    )}
                   </div>
                 </div>
               </div>
-            ))}
-            <Link to="/market" className={`inline-flex items-center gap-2 text-sm font-bold transition mt-2 ${theme === "light" ? "text-gray-500 hover:text-orange-600" : "text-gray-400 hover:text-orange-400"}`}>
-              <Plus size={16} /> {t("addMoreProducts")}
-            </Link>
-          </div>
+            );
+          })}
 
-          <div className="lg:w-[380px]">
-            <div className={`rounded-3xl p-6 border shadow-sm sticky top-24 ${theme === "light" ? "bg-white border-gray-100" : "bg-gray-800 border-gray-700"}`}>
-              <h3 className={`text-lg font-bold mb-6 ${theme === "light" ? "text-gray-800" : "text-white"}`}>{t("orderSummary")}</h3>
-              <div className="space-y-4 border-b pb-6">
-                <div className={`flex justify-between text-sm ${theme === "light" ? "text-gray-500" : "text-gray-400"}`}>
-                  <span>{t("subtotal")} ({cartItems.length} {t("items")})</span>
-                  <span className={`font-semibold ${theme === "light" ? "text-gray-800" : "text-white"}`}>${subtotal.toLocaleString()}</span>
-                </div>
-                <div className={`flex justify-between text-sm ${theme === "light" ? "text-gray-500" : "text-gray-400"}`}>
-                  <span>{t("shippingFee")}</span>
-                  <span className="text-green-600 font-bold italic">{t("free")}</span>
-                </div>
+          <Link
+            to="/market"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-[#8e54e9] hover:underline pt-2"
+          >
+            <Plus className="w-4 h-4" />
+            Tiếp tục chọn sản phẩm
+          </Link>
+        </div>
+
+        {/* Summary */}
+        <aside className="lg:w-[340px] flex-shrink-0">
+          <div className={`rounded-xl border p-5 sticky top-24 ${surfaceCard}`}>
+            <h2
+              className={`text-base font-bold mb-4 ${
+                isLight ? "text-slate-900" : "text-white"
+              }`}
+            >
+              Tạm tính giỏ hàng
+            </h2>
+
+            <div className="space-y-3 text-sm pb-4 border-b border-slate-200/80 dark:border-[#2e2d39]">
+              <div className={`flex justify-between ${subtleText}`}>
+                <span>Số lượng sản phẩm</span>
+                <span className={`font-medium tabular-nums ${isLight ? "text-slate-900" : "text-white"}`}>
+                  {cartItems.length}
+                </span>
               </div>
-              <div className="flex justify-between items-center py-6">
-                <span className={`font-bold ${theme === "light" ? "text-gray-800" : "text-white"}`}>{t("total")}</span>
-                <span className="text-2xl font-black text-orange-600">${subtotal.toLocaleString()}</span>
-              </div>
-              <Link to="/checkout" className="block w-full bg-orange-600 text-white text-center py-4 rounded-2xl font-bold hover:bg-orange-700 transition shadow-lg shadow-orange-100 active:scale-95 mb-4">
-                {t("checkoutNow")}
-              </Link>
-              <div className={`flex items-center justify-center gap-4 text-[10px] font-bold uppercase tracking-widest mt-6 py-3 rounded-xl ${theme === "light" ? "text-gray-400 bg-gray-50" : "text-gray-500 bg-gray-700"}`}>
-                <div className="flex items-center gap-1"><ShieldCheck size={14} className="text-green-500" /> {t("secure")}</div>
-                <div className="h-3 w-[1px] bg-gray-300"></div>
-                <div className="flex items-center gap-1"><ShieldCheck size={14} className="text-green-500" /> {t("authentic")}</div>
+              <div className={`flex justify-between ${subtleText}`}>
+                <span>Giá tham khảo</span>
+                <span className={`font-bold tabular-nums ${isLight ? "text-slate-900" : "text-white"}`}>
+                  {formatVND(subtotal)}
+                </span>
               </div>
             </div>
+
+            <div
+              className={`flex items-start gap-2 text-xs mt-4 p-3 rounded-lg border ${
+                isLight
+                  ? "bg-slate-50 border-slate-100 text-slate-600"
+                  : "bg-[#12131a] border-[#2e2d39] text-[#a3a0b2]"
+              }`}
+            >
+              <Info className="w-4 h-4 mt-0.5 flex-shrink-0 text-[#8e54e9]" />
+              <span>
+                Bấm nút <strong>Mua trên Shopee</strong> (hoặc sàn tương ứng) trên từng sản phẩm để thanh toán trực tiếp tại nơi bán.
+              </span>
+            </div>
+
+            <Link
+              to="/market"
+              className="block w-full text-center mt-4 py-2.5 px-4 rounded-lg text-sm font-semibold bg-[#8e54e9] hover:bg-[#7c43d6] text-white transition-colors"
+            >
+              Xem thêm sản phẩm
+            </Link>
           </div>
-        </div>
+        </aside>
       </div>
     </div>
   );

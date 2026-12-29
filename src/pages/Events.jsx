@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useContext, useCallback, useRef, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
+import AddButton from "../components/common/AddButton";
 import { auth, db } from "../components/firebase";
 import {
   collection,
@@ -610,7 +611,7 @@ const Events = () => {
           subtitle="EVENT HUB"
           badge={`(${filteredEvents.length})`}
         >
-          <button
+          <AddButton
             onClick={() => {
               if (!auth.currentUser) {
                 navigate("/login", { state: { from: "/events" } });
@@ -618,11 +619,8 @@ const Events = () => {
                 setShowCreateModal(true);
               }
             }}
-            className="vb-btn vb-btn--primary !min-h-[34px] !py-1.5 !text-xs sm:!text-sm"
-          >
-            <FaPlus size={14} />
-            <span>{language === "vi" ? "Tạo" : "Create"}</span>
-          </button>
+            title={language === "vi" ? "Tạo sự kiện mới" : "Create event"}
+          />
         </PageHeaderBanner>
 
         {/* Tab Bar */}

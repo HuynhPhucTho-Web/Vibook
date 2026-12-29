@@ -4,15 +4,18 @@ import { motion, AnimatePresence } from "framer-motion";
 import { FaTimes } from "react-icons/fa";
 
 const POSITION_STORAGE_KEY = "vibook_mascot_fab_position";
+const EDGE_MARGIN = 16;
+const TOP_SAFE_MARGIN = 76;
 
-const clampX = (x) => {
-  const max = Math.max(16, (typeof window !== "undefined" ? window.innerWidth : 1024) - 90);
-  return Math.min(Math.max(16, x), max);
-};
-
-const clampY = (y) => {
-  const max = Math.max(76, (typeof window !== "undefined" ? window.innerHeight : 768) - 105);
-  return Math.min(Math.max(76, y), max);
+const getClampedPosition = (x, y, width = 80, height = 80) => {
+  const vw = typeof window !== "undefined" ? document.documentElement.clientWidth || window.innerWidth : 1024;
+  const vh = typeof window !== "undefined" ? window.innerHeight : 768;
+  const maxX = Math.max(EDGE_MARGIN, vw - width - EDGE_MARGIN);
+  const maxY = Math.max(TOP_SAFE_MARGIN, vh - height - EDGE_MARGIN);
+  return {
+    x: Math.min(Math.max(EDGE_MARGIN, x), maxX),
+    y: Math.min(Math.max(TOP_SAFE_MARGIN, y), maxY),
+  };
 };
 
 const MascotTrigger = ({
@@ -27,39 +30,43 @@ const MascotTrigger = ({
   const [hasDismissedTooltip, setHasDismissedTooltip] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
 
-  // Vị trí icon mascot (mặc định góc dưới bên phải, lưu vào localStorage)
+  // Vị trí kéo tùy chỉnh; null = dùng CSS cố định góc dưới bên phải (right-4 bottom-4 sm:right-5 sm:bottom-5)
   const [position, setPosition] = useState(() => {
     try {
       const saved = localStorage.getItem(POSITION_STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (typeof parsed.x === "number" && typeof parsed.y === "number") {
-          return {
-            x: clampX(parsed.x),
-            y: clampY(parsed.y),
-          };
+        if (
+          typeof parsed.x === "number" &&
+          typeof parsed.y === "number" &&
+          Number.isFinite(parsed.x) &&
+          Number.isFinite(parsed.y)
+        ) {
+          return getClampedPosition(parsed.x, parsed.y);
         }
       }
     } catch {}
-    const defaultX = typeof window !== "undefined" ? window.innerWidth - 96 : 900;
-    const defaultY = typeof window !== "undefined" ? window.innerHeight - 110 : 650;
-    return {
-      x: clampX(defaultX),
-      y: clampY(defaultY),
-    };
+    return null;
   });
 
-  const dragStartRef = useRef({ pointerX: 0, pointerY: 0, posX: 0, posY: 0 });
+  const wrapperRef = useRef(null);
+  const positionRef = useRef(position);
+  const dragStartRef = useRef({ pointerX: 0, pointerY: 0, posX: 0, posY: 0, width: 80, height: 80 });
   const hasMovedRef = useRef(false);
   const isPointerDownRef = useRef(false);
+
+  useEffect(() => {
+    positionRef.current = position;
+  }, [position]);
 
   // Tự động điều chỉnh vị trí khi resize màn hình
   useEffect(() => {
     const handleResize = () => {
-      setPosition((prev) => ({
-        x: clampX(prev.x),
-        y: clampY(prev.y),
-      }));
+      setPosition((prev) => {
+        if (!prev) return null;
+        const rect = wrapperRef.current?.getBoundingClientRect();
+        return getClampedPosition(prev.x, prev.y, rect?.width || 80, rect?.height || 80);
+      });
     };
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
@@ -93,13 +100,19 @@ const MascotTrigger = ({
     // Chỉ nhận chuột trái hoặc touch/pen
     if (e.button !== undefined && e.button !== 0) return;
 
+    const rect = wrapperRef.current?.getBoundingClientRect();
+    const startX = rect ? rect.left : positionRef.current?.x ?? 0;
+    const startY = rect ? rect.top : positionRef.current?.y ?? 0;
+
     isPointerDownRef.current = true;
     hasMovedRef.current = false;
     dragStartRef.current = {
       pointerX: e.clientX,
       pointerY: e.clientY,
-      posX: position.x,
-      posY: position.y,
+      posX: startX,
+      posY: startY,
+      width: rect?.width || 80,
+      height: rect?.height || 80,
     };
 
     try {
@@ -120,9 +133,14 @@ const MascotTrigger = ({
     }
 
     if (hasMovedRef.current) {
-      const newX = clampX(dragStartRef.current.posX + dx);
-      const newY = clampY(dragStartRef.current.posY + dy);
-      setPosition({ x: newX, y: newY });
+      const nextPos = getClampedPosition(
+        dragStartRef.current.posX + dx,
+        dragStartRef.current.posY + dy,
+        dragStartRef.current.width,
+        dragStartRef.current.height
+      );
+      positionRef.current = nextPos;
+      setPosition(nextPos);
     }
   };
 
@@ -135,10 +153,12 @@ const MascotTrigger = ({
     } catch {}
 
     if (hasMovedRef.current) {
-      // Lưu vị trí mới vào localStorage
-      try {
-        localStorage.setItem(POSITION_STORAGE_KEY, JSON.stringify(position));
-      } catch {}
+      // Lưu vị trí mới nhất vào localStorage (tránh stale closure)
+      if (positionRef.current) {
+        try {
+          localStorage.setItem(POSITION_STORAGE_KEY, JSON.stringify(positionRef.current));
+        } catch {}
+      }
       // Trì hoãn một chút để native click event sau pointerup không trigger mở chat
       setTimeout(() => {
         setIsDragging(false);
@@ -158,18 +178,27 @@ const MascotTrigger = ({
     onClick();
   };
 
-  // Xác định hướng hiển thị tooltip dựa trên vị trí hiện tại
-  const isNearLeft = position.x < 240;
-  const isNearTop = position.y < 160;
+  // Xác định hướng hiển thị tooltip dựa trên vị trí hiện tại (mặc định góc dưới phải)
+  const isNearLeft = position ? position.x < 240 : false;
+  const isNearTop = position ? position.y < 160 : false;
 
   return (
     <div
-      style={{
-        left: `${position.x}px`,
-        top: `${position.y}px`,
-        touchAction: "none",
-      }}
-      className="fixed z-[1050] select-none"
+      ref={wrapperRef}
+      style={
+        position
+          ? {
+              left: `${position.x}px`,
+              top: `${position.y}px`,
+              touchAction: "none",
+            }
+          : {
+              touchAction: "none",
+            }
+      }
+      className={`fixed z-[1050] select-none ${
+        position ? "" : "right-4 bottom-4 sm:right-5 sm:bottom-5"
+      }`}
     >
       <div className="relative">
         {/* Bong bóng chào hỏi (Speech bubble) */}
@@ -329,7 +358,7 @@ const MascotTrigger = ({
 
           {/* Hình ảnh Mascot */}
           <div
-            className={`relative w-16 h-18 sm:w-20 sm:h-22 filter transition-shadow duration-200 ${
+            className={`relative w-16 h-16 sm:w-20 sm:h-20 filter transition-shadow duration-200 ${
               isDragging
                 ? "drop-shadow-[0_16px_28px_rgba(142,84,233,0.65)]"
                 : "drop-shadow-[0_8px_16px_rgba(142,84,233,0.35)]"

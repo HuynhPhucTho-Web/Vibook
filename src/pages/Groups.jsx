@@ -8,6 +8,7 @@ import React, {
   useCallback,
 } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import AddButton from "../components/common/AddButton";
 import { auth, db } from "../components/firebase";
 import {
   collection,
@@ -259,18 +260,15 @@ export default function Groups() {
             </div>
 
 
-            <button
+            <AddButton
               onClick={() => {
                 setEditingGroup(null);
                 setGroupName("");
                 setGroupDescription("");
                 setShowCreateModal(true);
               }}
-              className="create-group-btn"
-            >
-              <FaPlus size={15} />
-              {t("createGroup")}
-            </button>
+              title={t("createGroup")}
+            />
 
           </div>
         </div>

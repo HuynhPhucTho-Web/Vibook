@@ -10,9 +10,9 @@ import {
   FaRobot,
 } from "react-icons/fa";
 import {
-  getStoredApiKey,
+  getUserApiKey,
   setStoredApiKey,
-  getStoredGroqApiKey,
+  getUserGroqApiKey,
   setStoredGroqApiKey,
   getActiveAiProvider,
   setActiveAiProvider,
@@ -25,9 +25,19 @@ const ChatSettingsModal = ({ isOpen, onClose }) => {
   const isDark = theme === "dark";
   const [activeTab, setActiveTab] = useState("gemini");
   const [provider, setProvider] = useState(() => getActiveAiProvider());
-  const [geminiKey, setGeminiKey] = useState(() => getStoredApiKey());
-  const [groqKey, setGroqKey] = useState(() => getStoredGroqApiKey());
+  const [geminiKey, setGeminiKey] = useState(() => getUserApiKey());
+  const [groqKey, setGroqKey] = useState(() => getUserGroqApiKey());
   const [saved, setSaved] = useState(false);
+
+  // Đồng bộ lại state mỗi khi mở modal (chỉ nạp key người dùng tự nhập, không lộ key từ .env)
+  React.useEffect(() => {
+    if (isOpen) {
+      setProvider(getActiveAiProvider());
+      setGeminiKey(getUserApiKey());
+      setGroqKey(getUserGroqApiKey());
+      setSaved(false);
+    }
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
@@ -36,8 +46,8 @@ const ChatSettingsModal = ({ isOpen, onClose }) => {
 
   const handleSave = (e) => {
     e.preventDefault();
-    setStoredApiKey(geminiKey);
-    setStoredGroqApiKey(groqKey);
+    setStoredApiKey(geminiKey.trim());
+    setStoredGroqApiKey(groqKey.trim());
     setActiveAiProvider(provider);
     setSaved(true);
     setTimeout(() => {
@@ -176,9 +186,14 @@ const ChatSettingsModal = ({ isOpen, onClose }) => {
 
                 <input
                   type="password"
+                  autoComplete="off"
                   value={geminiKey}
                   onChange={(e) => setGeminiKey(e.target.value)}
-                  placeholder="AIzaSy..."
+                  placeholder={
+                    isGeminiEnv
+                      ? "Đang dùng key từ hệ thống (.env) — nhập để ghi đè"
+                      : "AIzaSy..."
+                  }
                   className="w-full px-3 py-2 text-sm rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-black/30 text-gray-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-purple-500"
                 />
                 <p className="mt-1.5 text-[11px] text-gray-500 dark:text-gray-400 leading-relaxed">
@@ -236,9 +251,14 @@ const ChatSettingsModal = ({ isOpen, onClose }) => {
 
                 <input
                   type="password"
+                  autoComplete="off"
                   value={groqKey}
                   onChange={(e) => setGroqKey(e.target.value)}
-                  placeholder="gsk_..."
+                  placeholder={
+                    isGroqEnv
+                      ? "Đang dùng key từ hệ thống (.env) — nhập để ghi đè"
+                      : "gsk_..."
+                  }
                   className="w-full px-3 py-2 text-sm rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-black/30 text-gray-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
                 />
                 <p className="mt-1.5 text-[11px] text-gray-500 dark:text-gray-400 leading-relaxed">

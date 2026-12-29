@@ -3,6 +3,7 @@ import { useParams } from "react-router-dom";
 import { collection, onSnapshot, query, orderBy, doc, getDoc, updateDoc } from "firebase/firestore";
 import { db, auth } from "../../components/firebase";
 import {LanguageContext} from "../../context/LanguageContext";
+import AddButton from "../../components/common/AddButton";
 
 const GroupEvents = () => {
   const { groupId } = useParams();
@@ -60,9 +61,7 @@ const GroupEvents = () => {
       <div className="flex justify-between items-center mb-6">
         <h2 className="text-3xl font-bold">Sự kiện nhóm</h2>
         {isOwner && (
-          <button className="bg-blue-600 text-white px-5 py-2 rounded-full font-medium">
-            + Tạo sự kiện mới
-          </button>
+          <AddButton title="Tạo sự kiện mới" />
         )}
       </div>
 

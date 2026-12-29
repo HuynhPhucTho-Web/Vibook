@@ -66,8 +66,9 @@ export const CartProvider = ({ children }) => {
     });
     if (!user) return;
 
-    // KIỂM TRA TỒN KHO THẬT
-    if (product.stock !== undefined && product.stock <= 0) {
+    // Sản phẩm affiliate không giới hạn tồn kho
+    const isAffiliate = product.productType === 'affiliate' || Boolean(product.affiliateUrl);
+    if (!isAffiliate && product.stock !== undefined && product.stock <= 0) {
       toast.error('Sản phẩm đã hết hàng');
       return;
     }
@@ -78,8 +79,8 @@ export const CartProvider = ({ children }) => {
     if (existingItemIndex >= 0) {
       const newQuantity = updatedCart[existingItemIndex].quantity + quantity;
       
-      // Kiểm tra nếu cộng thêm có vượt quá kho không
-      if (product.stock !== undefined && newQuantity > product.stock) {
+      // Kiểm tra nếu cộng thêm có vượt quá kho không (chỉ áp dụng cho hàng thường)
+      if (!isAffiliate && product.stock !== undefined && newQuantity > product.stock) {
         toast.error(`Chỉ còn ${product.stock} sản phẩm trong kho`);
         return;
       }
@@ -98,7 +99,8 @@ export const CartProvider = ({ children }) => {
     if (!user) return;
 
     const item = cart.find(i => i.id === productId);
-    if (item && item.stock !== undefined && quantity > item.stock) {
+    const isAffiliate = item && (item.productType === 'affiliate' || Boolean(item.affiliateUrl));
+    if (item && !isAffiliate && item.stock !== undefined && quantity > item.stock) {
       toast.error('Vượt quá số lượng trong kho');
       return;
     }

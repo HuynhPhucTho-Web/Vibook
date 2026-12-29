@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useContext, useRef, useMemo } from "react";
+import AddButton from "../components/common/AddButton";
 import { createPortal } from "react-dom";
 import { auth, db } from "../components/firebase";
 import {
@@ -841,17 +842,13 @@ export default function ToolsPage() {
           </select>
 
           {/* Add Tool Button */}
-          <button
-            type="button"
+          <AddButton
             onClick={() => {
               resetForm();
               setShowAddModal(true);
             }}
-            className="px-2.5 sm:px-3 py-1.5 rounded-lg bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-semibold text-xs shadow-md shadow-purple-500/20 flex items-center justify-center gap-1.5 transition-all duration-200 cursor-pointer whitespace-nowrap"
-          >
-            <FaPlus size={10} className="flex-shrink-0" />
-            <span className="truncate">{language === "vi" ? "Tạo" : "Create"}</span>
-          </button>
+            title={language === "vi" ? "Thêm công cụ mới" : "Add tool"}
+          />
         </PageHeaderBanner>
 
         {/* ================= CATEGORY FILTER TABS & SEARCH INDICATOR ================= */}
@@ -1207,17 +1204,13 @@ export default function ToolsPage() {
                   {language === "vi" ? "Xem tất cả" : "View all"}
                 </button>
               )}
-              <button
-                type="button"
+              <AddButton
                 onClick={() => {
                   resetForm();
                   setShowAddModal(true);
                 }}
-                className="px-3.5 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold transition cursor-pointer flex items-center gap-1.5"
-              >
-                <FaPlus size={10} />
-                <span>{language === "vi" ? "Thêm công cụ mới" : "Add tool"}</span>
-              </button>
+                title={language === "vi" ? "Thêm công cụ mới" : "Add tool"}
+              />
             </div>
           </div>
         )}

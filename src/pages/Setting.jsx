@@ -398,7 +398,7 @@ const Setting = () => {
         noindex={true}
       />
 
-      <div className="flex flex-col w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 pt-4">
+      <div className="flex flex-col w-full max-w-[1200px] mx-auto px-3 sm:px-4 pt-3">
         {/* Standardized Page Header Banner */}
         <PageHeaderBanner
           icon={FaUserCog}
@@ -408,7 +408,7 @@ const Setting = () => {
         >
           <button
             type="button"
-            className="vb-btn vb-btn--ghost !min-h-[34px] !py-1.5 !text-xs sm:!text-sm flex items-center gap-1.5 cursor-pointer"
+            className="inline-flex items-center justify-center gap-1.5 px-3 rounded-lg text-xs font-medium border border-white/10 bg-surface-container/60 hover:bg-surface-container-high/80 text-on-surface transition-colors cursor-pointer whitespace-nowrap"
             id="resetBtn"
             onClick={handleResetDefaults}
             title="Khôi phục mặc định"
@@ -420,11 +420,11 @@ const Setting = () => {
         </PageHeaderBanner>
 
         {/* Main Content Layout with Internal Nav & Panes */}
-        <div className="w-full pb-24 grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <div className="w-full pb-12 grid grid-cols-1 lg:grid-cols-12 gap-4">
           {/* Internal Anchor Navigation Pill Bar (Sticky Sidebar) */}
-          <nav className="lg:col-span-3 space-y-4 lg:sticky lg:top-24 h-fit cockpit-sidebar-nav">
-            <div className="bg-surface-container/60 backdrop-blur-xl p-3 rounded-2xl shadow-xl space-y-1 border border-glass-border">
-              <p className="px-4 py-2 font-label-sm text-label-sm text-outline uppercase tracking-wider">
+          <nav className="lg:col-span-3 space-y-3 lg:sticky lg:top-20 h-fit cockpit-sidebar-nav">
+            <div className="bg-surface-container/60 backdrop-blur-xl p-2 rounded-xl shadow-md space-y-0.5 border border-glass-border">
+              <p className="px-2.5 py-1 font-label-sm text-[10px] text-outline uppercase tracking-wider m-0">
                 Danh mục cài đặt
               </p>
               <a
@@ -490,7 +490,7 @@ const Setting = () => {
             </div>
 
             {/* Quick Telemetry HUD */}
-            <div className="bg-surface-container-low/80 backdrop-blur-xl p-5 rounded-2xl shadow-lg space-y-3 border border-glass-border">
+            <div className="bg-surface-container-low/80 backdrop-blur-xl p-3.5 rounded-xl shadow-sm space-y-2 border border-glass-border">
               <div className="flex items-center justify-between">
                 <span className="font-label-sm text-label-sm text-outline">Đồng bộ Cloud</span>
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-label-sm text-[10px] bg-electric-blue/20 text-secondary">
@@ -507,9 +507,9 @@ const Setting = () => {
           </nav>
 
           {/* Settings Sections Stream */}
-          <div className="lg:col-span-9 space-y-12">
+          <div className="lg:col-span-9 space-y-6">
             {/* SECTION 1: GIAO DIỆN & NGÔN NGỮ */}
-            <section className="scroll-mt-28 space-y-6" id="section-appearance">
+            <section className="scroll-mt-24 space-y-3" id="section-appearance">
               <div className="flex items-center justify-between pb-2">
                 <div>
                   <div className="flex items-center gap-3">

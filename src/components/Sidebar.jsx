@@ -21,6 +21,7 @@ import {
   GraduationCap,
   Wrench,
   Hammer,
+  ShoppingBag,
 } from "lucide";
 
 import "bootstrap/dist/css/bootstrap.min.css";
@@ -40,30 +41,55 @@ const MOBILE_BREAKPOINT = 768;
 
 // Guest: public items + Settings (page open; private sections gated inside page).
 // Messenger locked → toast; /messenger URL still behind RequireAuth.
-const MENU = [
-  { path: "/feed", icon: House, activeIcon: House, labelKey: "home", requiresAuth: false },
-  { path: "/friends", icon: UserPlus, activeIcon: Users, labelKey: "friends", requiresAuth: false },
-  { path: "/blog", icon: FileText, activeIcon: BookOpen, labelKey: "blog", requiresAuth: false },
-  { path: "/source", icon: BookOpen, activeIcon: GraduationCap, labelKey: "source", requiresAuth: false },
-  { path: "/tools", icon: Wrench, activeIcon: Hammer, labelKey: "tools", requiresAuth: false },
-  { path: "/events", icon: Calendar, activeIcon: CalendarDays, labelKey: "events", requiresAuth: false },
-  { path: "/videos", icon: Video, activeIcon: Film, labelKey: "video", requiresAuth: false },
-  { path: "/playgame", icon: Gamepad2, activeIcon: Trophy, labelKey: "playGame", requiresAuth: false },
+const MENU_GROUPS = [
   {
-    path: "/messenger",
-    icon: MessageSquare,
-    activeIcon: MessagesSquare,
-    labelKey: "messenger",
-    requiresAuth: true,
-    loginMessageKey: "loginToMessenger",
+    id: "social",
+    label: { vi: "Cộng đồng", en: "Community", ja: "コミュニティ" },
+    items: [
+      { path: "/feed", icon: House, activeIcon: House, labelKey: "home", requiresAuth: false },
+      { path: "/friends", icon: UserPlus, activeIcon: Users, labelKey: "friends", requiresAuth: false },
+      {
+        path: "/messenger",
+        icon: MessageSquare,
+        activeIcon: MessagesSquare,
+        labelKey: "messenger",
+        requiresAuth: true,
+        loginMessageKey: "loginToMessenger",
+      },
+      { path: "/events", icon: Calendar, activeIcon: CalendarDays, labelKey: "events", requiresAuth: false },
+    ],
   },
-  { path: "/settings", icon: Settings, activeIcon: Sliders, labelKey: "settings", requiresAuth: false },
-  { path: "/about", icon: Info, activeIcon: Info, labelKey: "about", requiresAuth: false },
+  {
+    id: "content",
+    label: { vi: "Học tập & Nội dung", en: "Content", ja: "コンテンツ" },
+    items: [
+      { path: "/blog", icon: FileText, activeIcon: BookOpen, labelKey: "blog", requiresAuth: false },
+      { path: "/source", icon: BookOpen, activeIcon: GraduationCap, labelKey: "source", requiresAuth: false },
+      { path: "/videos", icon: Video, activeIcon: Film, labelKey: "video", requiresAuth: false },
+    ],
+  },
+  {
+    id: "utilities",
+    label: { vi: "Tiện ích & Giải trí", en: "Explore", ja: "探索" },
+    items: [
+      { path: "/market", icon: ShoppingBag, activeIcon: ShoppingBag, labelKey: "store", requiresAuth: false },
+      { path: "/tools", icon: Wrench, activeIcon: Hammer, labelKey: "tools", requiresAuth: false },
+      { path: "/playgame", icon: Gamepad2, activeIcon: Trophy, labelKey: "playGame", requiresAuth: false },
+    ],
+  },
+  {
+    id: "system",
+    label: { vi: "Hệ thống", en: "System", ja: "システム" },
+    items: [
+      { path: "/settings", icon: Settings, activeIcon: Sliders, labelKey: "settings", requiresAuth: false },
+      { path: "/about", icon: Info, activeIcon: Info, labelKey: "about", requiresAuth: false },
+    ],
+  },
 ];
 
 export default function Sidebar() {
   const { theme } = useContext(ThemeContext);
-  const { t } = useContext(LanguageContext);
+  const { t, language } = useContext(LanguageContext);
   const location = useLocation();
   const navigate = useNavigate();
   const [isAuthenticated, setIsAuthenticated] = useState(() =>
@@ -326,58 +352,75 @@ export default function Sidebar() {
       >
         {/* Menu */}
         <nav id="sidebar-menu" className="sidebar__menu" aria-label="Primary">
-          <ul>
-            {MENU.map((item) => {
-              const { path, icon: DefaultIcon, activeIcon: ActiveIcon, labelKey, requiresAuth } = item;
-              return (
-                <li key={path}>
-                  <NavLink
-                    to={path}
-                    className={({ isActive }) =>
-                      "sidebar__link" +
-                      (isActive ? " is-active" : "") +
-                      (isCollapsed && !isMobile ? " is-icon" : "") +
-                      (requiresAuth && !isAuthenticated ? " is-locked" : "")
-                    }
-                    title={
-                      isCollapsed && !isMobile
-                        ? t(labelKey)
-                        : requiresAuth && !isAuthenticated
-                          ? loginMessageFor(item)
-                          : undefined
-                    }
-                    onClick={(e) => {
-                      if (requiresAuth && !auth.currentUser) {
-                        e.preventDefault();
-                        // BR §4/§14: toast + Login — không redirect thẳng từ sidebar
-                        requireLogin({
-                          navigate,
-                          title: t("loginToastTitle"),
-                          message: loginMessageFor(item),
-                          from: path,
-                          loginLabel: t("login"),
-                        });
-                      }
-                    }}
-                  >
-                    {({ isActive }) => (
-                      <>
-                        <MorphIcon
-                          icon={isActive ? (ActiveIcon || DefaultIcon) : DefaultIcon}
-                          size={20}
-                          strokeWidth={isActive ? 2.3 : 1.9}
-                          className="sidebar__icon"
-                        />
-                        {(!isCollapsed || isMobile) && (
-                          <span className="sidebar__label">{t(labelKey)}</span>
-                        )}
-                      </>
-                    )}
-                  </NavLink>
-                </li>
-              );
-            })}
-          </ul>
+          {MENU_GROUPS.map((group, groupIdx) => {
+            const groupTitle = group.label[language] || group.label.vi;
+            const showExpanded = !isCollapsed || isMobile;
+            return (
+              <div
+                key={group.id}
+                className={`sidebar__group${groupIdx > 0 ? " has-divider" : ""}`}
+              >
+                {showExpanded ? (
+                  <div className="sidebar__group-label">{groupTitle}</div>
+                ) : (
+                  groupIdx > 0 && <div className="sidebar__group-divider" />
+                )}
+
+                <ul>
+                  {group.items.map((item) => {
+                    const { path, icon: DefaultIcon, activeIcon: ActiveIcon, labelKey, requiresAuth } = item;
+                    return (
+                      <li key={path}>
+                        <NavLink
+                          to={path}
+                          className={({ isActive }) =>
+                            "sidebar__link" +
+                            (isActive ? " is-active" : "") +
+                            (isCollapsed && !isMobile ? " is-icon" : "") +
+                            (requiresAuth && !isAuthenticated ? " is-locked" : "")
+                          }
+                          title={
+                            isCollapsed && !isMobile
+                              ? t(labelKey)
+                              : requiresAuth && !isAuthenticated
+                                ? loginMessageFor(item)
+                                : undefined
+                          }
+                          onClick={(e) => {
+                            if (requiresAuth && !auth.currentUser) {
+                              e.preventDefault();
+                              // BR §4/§14: toast + Login — không redirect thẳng từ sidebar
+                              requireLogin({
+                                navigate,
+                                title: t("loginToastTitle"),
+                                message: loginMessageFor(item),
+                                from: path,
+                                loginLabel: t("login"),
+                              });
+                            }
+                          }}
+                        >
+                          {({ isActive }) => (
+                            <>
+                              <MorphIcon
+                                icon={isActive ? (ActiveIcon || DefaultIcon) : DefaultIcon}
+                                size={20}
+                                strokeWidth={isActive ? 2.3 : 1.9}
+                                className="sidebar__icon"
+                              />
+                              {showExpanded && (
+                                <span className="sidebar__label">{t(labelKey)}</span>
+                              )}
+                            </>
+                          )}
+                        </NavLink>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            );
+          })}
 
           {/* BR §4: Logout hidden for guest */}
           {/* {isAuthenticated && (

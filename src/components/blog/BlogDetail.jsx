@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import ReactQuill from "react-quill-new";
-import { FaHeart, FaRegHeart, FaArrowLeft, FaEye, FaUser } from "react-icons/fa";
+import { FaHeart, FaRegHeart, FaEye, FaUser } from "react-icons/fa";
 import { getOptimizedCloudinaryUrl } from "../../utils/cloudinary";
 import { db } from "../firebase";
 import { doc, getDoc } from "firebase/firestore";
@@ -95,14 +95,6 @@ const BlogDetail = ({ post, isFavorite, onToggleFavorite, t, getReadTime, tocIte
       />
 
       <div className="detail-header">
-        <button 
-          type="button" 
-          className="blog-detail-back-btn" 
-          onClick={onBack}
-        >
-          <FaArrowLeft className="arrow-icon" /> <span>Quay lại</span>
-        </button>
-
         <div className="detail-meta d-flex align-items-center flex-wrap gap-3 mb-4">
           <span className="category-badge">{post.category}</span>
           
