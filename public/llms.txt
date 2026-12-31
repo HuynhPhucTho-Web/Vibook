@@ -31,6 +31,7 @@
 - [Dự án & Tài nguyên (Source / Projects)](https://phucthodev.online/source): Danh mục tài nguyên số, dự án công nghệ và học liệu lập trình.
 - [Bảng Tin Tương Tác (Community Feed)](https://phucthodev.online/feed): Nền tảng kết nối người dùng, chia sẻ bài viết, đa phương tiện và tương tác thời gian thực.
 - [Chợ Mua Sắm (Marketplace)](https://phucthodev.online/market): Không gian mua sắm và trao đổi sản phẩm số tiện lợi.
+- [Kho Công Cụ & Tiện Ích (Tool Hub)](https://phucthodev.online/tools): Bộ sưu tập công cụ miễn phí gồm **TripVibe** (https://tripvibe-zeta.vercel.app/ — tạo video animation hành trình du lịch trên bản đồ quả địa cầu 3D kiểu TravelBoast/Mult.dev, hỗ trợ 9:16 TikTok/Reels/Shorts, 1:1, 16:9 và xuất MP4/WebM trực tiếp trên trình duyệt), AI Meeting Translator và nhiều tiện ích AI/Dev khác.
 - [Chính sách & Điều khoản (Policies)](https://phucthodev.online/privacy-policy): Cam kết bảo mật quyền riêng tư, an toàn dữ liệu và tuân thủ Google AdSense.
 
 ## Bảng Thông Số & Năng Lực (Technical Specifications)

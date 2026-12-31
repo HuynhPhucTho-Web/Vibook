@@ -79,6 +79,14 @@ const normalizeCategory = (cat) => {
   return cat.trim();
 };
 
+const normalizeSearchText = (str) =>
+  String(str || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d")
+    .trim();
+
 export default function ToolsPage() {
   const { theme } = useContext(ThemeContext);
   const isDark = theme === "dark";
@@ -331,13 +339,19 @@ export default function ToolsPage() {
       );
     }
 
-    // Filter by header search keyword
+    // Filter by header search keyword (accent-insensitive + matches keywords/tags)
     if (activeSearch) {
+      const normalizedQuery = normalizeSearchText(activeSearch);
       result = result.filter((tool) => {
-        const title = (tool.title || "").toLowerCase();
-        const desc = (tool.description || "").toLowerCase();
-        const cat = normalizeCategory(tool.category).toLowerCase();
-        return title.includes(activeSearch) || desc.includes(activeSearch) || cat.includes(activeSearch);
+        const keywordsText = Array.isArray(tool.keywords)
+          ? tool.keywords.join(" ")
+          : Array.isArray(tool.tags)
+          ? tool.tags.join(" ")
+          : "";
+        const haystack = normalizeSearchText(
+          `${tool.title || ""} ${tool.description || ""} ${normalizeCategory(tool.category)} ${tool.authorName || ""} ${keywordsText}`
+        );
+        return haystack.includes(normalizedQuery);
       });
     }
 
@@ -767,21 +781,89 @@ export default function ToolsPage() {
     return "tool-cat--custom";
   };
 
+  // Build Google SEO keywords & JSON-LD structured data (CollectionPage + ItemList + SoftwareApplication)
+  const seoKeywords = useMemo(() => {
+    const base = [
+      "kho công cụ thodev",
+      "công cụ online miễn phí",
+      "tạo video hành trình du lịch 3d",
+      "tripvibe",
+      "travelboast web",
+      "mult.dev alternative",
+      "animation bản đồ 3d",
+      "xuất video bản đồ tiktok",
+      "ai meeting translator",
+      "công cụ ai",
+      "tiện ích lập trình",
+    ];
+    const dynamic = allTools.flatMap((t) =>
+      Array.isArray(t.keywords) ? t.keywords : []
+    );
+    return Array.from(new Set([...base, ...dynamic])).slice(0, 32);
+  }, [allTools]);
+
+  const toolsSchema = useMemo(() => {
+    const siteOrigin = "https://phucthodev.online";
+    return {
+      "@context": "https://schema.org",
+      "@type": "CollectionPage",
+      name: "Kho Công Cụ & Tiện Ích Công Nghệ | ThoDev",
+      description:
+        "Tổng hợp công cụ web miễn phí: TripVibe tạo video hành trình du lịch bản đồ quả địa cầu 3D (phong cách TravelBoast / Mult.dev), AI Meeting Translator, tiện ích thiết kế, AI và lập trình.",
+      url: `${siteOrigin}/tools`,
+      mainEntity: {
+        "@type": "ItemList",
+        numberOfItems: allTools.length,
+        itemListElement: allTools.slice(0, 20).map((tool, index) => ({
+          "@type": "ListItem",
+          position: index + 1,
+          item: {
+            "@type": "SoftwareApplication",
+            name: tool.title,
+            description: tool.description,
+            url: tool.link || `${siteOrigin}/tools`,
+            image: tool.imgUrl
+              ? tool.imgUrl.startsWith("http")
+                ? tool.imgUrl
+                : `${siteOrigin}${tool.imgUrl}`
+              : undefined,
+            applicationCategory:
+              normalizeCategory(tool.category) === "Thiết kế"
+                ? "MultimediaApplication"
+                : normalizeCategory(tool.category) === "Lập trình"
+                ? "DeveloperApplication"
+                : "WebApplication",
+            operatingSystem: "Web Browser",
+            keywords: Array.isArray(tool.keywords) ? tool.keywords.join(", ") : undefined,
+            offers: {
+              "@type": "Offer",
+              price: "0",
+              priceCurrency: "VND",
+            },
+          },
+        })),
+      },
+    };
+  }, [allTools]);
+
   return (
     <div className="page-shell tools-page">
       <SEO
         title={
           language === "vi"
-            ? "Kho Công Cụ & Tiện Ích Công Nghệ"
+            ? "Kho Công Cụ: Tạo Video Du Lịch 3D (TripVibe), AI & Tiện Ích Miễn Phí"
             : language === "ja"
-            ? "ツール＆ユーティリティ"
-            : "Developer & Utility Tools"
+            ? "ツール＆ユーティリティ | TripVibe 3D旅行マップ動画"
+            : "Developer Tools: TripVibe 3D Travel Map Video, AI & Utilities"
         }
         description={
           language === "vi"
-            ? "Khám phá danh sách các công cụ hữu ích về AI, thiết kế đồ họa, lập trình, nâng cao năng suất và tiện ích cho lập trình viên."
-            : "Explore developer tools, AI software, design platforms and productivity utilities on ThoDev."
+            ? "Khám phá kho công cụ web miễn phí trên ThoDev: TripVibe tạo video animation hành trình du lịch trên bản đồ quả địa cầu 3D (giống TravelBoast / Mult.dev, hỗ trợ 63 tỉnh Việt Nam & xuất MP4/WebM), AI Meeting Translator, thiết kế và lập trình."
+            : "Explore free web tools on ThoDev including TripVibe 3D globe travel journey animation video maker (TravelBoast / Mult.dev alternative), AI Meeting Translator, design and dev utilities."
         }
+        keywords={seoKeywords}
+        image="/images/tools/tripvibe.jpg"
+        schema={toolsSchema}
         slug="/tools"
       />
 
@@ -1589,9 +1671,30 @@ export default function ToolsPage() {
             </h2>
 
             {/* Description (Thong tin mo ta day du) */}
-            <div className="text-xs sm:text-sm text-neutral-300 leading-relaxed mb-4 whitespace-pre-line p-3 rounded-lg bg-purple-500/5 border border-purple-500/15">
+            <div className="text-xs sm:text-sm text-neutral-300 leading-relaxed mb-3 whitespace-pre-line p-3 rounded-lg bg-purple-500/5 border border-purple-500/15">
               {detailTool.description}
             </div>
+
+            {/* SEO / Searchable Keywords */}
+            {Array.isArray(detailTool.keywords) && detailTool.keywords.length > 0 && (
+              <div className="flex flex-wrap items-center gap-1.5 mb-4">
+                <FaTag size={10} className="text-purple-400 mr-0.5" />
+                {detailTool.keywords.slice(0, 10).map((kw) => (
+                  <button
+                    key={kw}
+                    type="button"
+                    onClick={() => {
+                      setHeaderSearch(kw);
+                      setSelectedCategory("all");
+                      setDetailTool(null);
+                    }}
+                    className="px-2 py-0.5 rounded-full text-[10.5px] bg-purple-500/10 hover:bg-purple-500/20 text-purple-200 border border-purple-500/20 transition cursor-pointer"
+                  >
+                    #{kw}
+                  </button>
+                ))}
+              </div>
+            )}
 
             {/* Footer Actions */}
             <div className="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-purple-500/20">

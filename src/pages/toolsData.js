@@ -10,6 +10,35 @@ export const TOOL_CATEGORIES = [
 
 export const DEFAULT_TOOLS = [
   {
+    id: "tripvibe-3d-travel-map",
+    title: "TripVibe — Tạo Video Hành Trình Du Lịch 3D",
+    description:
+      "Công cụ tạo video animation hành trình du lịch trên bản đồ quả địa cầu 3D miễn phí (phong cách TravelBoast / Mult.dev). Hỗ trợ tìm đủ 63 tỉnh thành Việt Nam & toàn cầu, vẽ đường bay cong Great Circle, chọn phương tiện, chỉnh tốc độ (0.25x–4x), tỷ lệ zoom Trái Đất, khung hình 9:16 TikTok/Reels/Shorts, 1:1, 16:9, xuất video MP4/WebM trực tiếp trên trình duyệt và chia sẻ link tương tác.",
+    imgUrl: "/images/tools/tripvibe.jpg",
+    link: "https://tripvibe-zeta.vercel.app/",
+    category: "design",
+    authorName: "Huỳnh Phúc Thọ",
+    isDefault: false,
+    createdAt: "2027-01-01T00:00:00.000Z",
+    keywords: [
+      "tripvibe",
+      "tạo video hành trình du lịch",
+      "video du lịch 3d",
+      "animation bản đồ 3d",
+      "bản đồ quả địa cầu 3d",
+      "travelboast web",
+      "mult.dev alternative",
+      "travel map animation",
+      "3d globe route video",
+      "làm video tổng kết năm tiktok",
+      "vẽ đường bay trên bản đồ",
+      "xuất video mp4 bản đồ",
+      "flight path animation",
+      "trip route visualizer",
+      "du lịch việt nam 63 tỉnh",
+    ],
+  },
+  {
     "id": "ai-meeting-translator",
     "title": "AI Meeting Translator & Live Subtitles",
     "description": "Ứng dụng phiên dịch cuộc họp thông minh với AI, hỗ trợ ghi âm trực tiếp, tự động nhận diện ngôn ngữ, phụ đề song ngữ thời gian thực độ trễ thấp và tự động tổng hợp biên bản cuộc họp.",

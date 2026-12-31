@@ -81,7 +81,7 @@ async function generate() {
     { path: '/videos', priority: '0.8', changefreq: 'daily' },
     { path: '/friends', priority: '0.7', changefreq: 'weekly' },
     { path: '/source', priority: '0.7', changefreq: 'weekly' },
-    { path: '/tools', priority: '0.8', changefreq: 'daily' }
+    { path: '/tools', priority: '0.9', changefreq: 'daily' }
   ];
 
   const currentDateStr = formatDate(new Date());

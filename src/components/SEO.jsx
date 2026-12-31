@@ -9,6 +9,7 @@ const SITE_URL = typeof window !== "undefined" ? window.location.origin : "https
 export default function SEO({
   title,
   description,
+  keywords,
   slug = "",
   image,
   type = "website",
@@ -26,6 +27,7 @@ export default function SEO({
       {/* Basic SEO */}
       <title>{metaTitle}</title>
       <meta name="description" content={metaDesc} />
+      {keywords && <meta name="keywords" content={Array.isArray(keywords) ? keywords.join(", ") : keywords} />}
       <meta name="author" content={author} />
       <meta name="creator" content={author} />
       <meta name="publisher" content="ThoDev" />
