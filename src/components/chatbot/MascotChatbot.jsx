@@ -130,9 +130,10 @@ const MascotChatbot = () => {
     setMessages(newMessages);
     setIsLoading(true);
 
+    let currentCtx = null;
     try {
       // Đảm bảo lấy ngữ cảnh mới nhất tại thời điểm gửi
-      const currentCtx = getActivePageContext();
+      currentCtx = getActivePageContext();
       setPageContext(currentCtx);
 
       const botReply = await sendMessageToGemini({

@@ -8,7 +8,7 @@ const GroupMembers = () => {
   const { groupId } = useParams();
   const [members, setMembers] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
-  const [group, setGroup] = useState(null);
+  const [_group, setGroup] = useState(null);
   const [isCreator, setIsCreator] = useState(false);
   const {t} = useContext(LanguageContext);
 

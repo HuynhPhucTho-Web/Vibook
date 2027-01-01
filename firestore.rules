@@ -19,15 +19,24 @@ service cloud.firestore {
     }
 
     /* ========= USERS ========= */
-    // Public profiles / Find Friends / search: guest + user đều đọc được
-    // Ghi (create/update/delete): chỉ chủ tài khoản
-    // Chứa trường `hasPassword` (boolean) để theo dõi nếu người dùng đã đặt mật khẩu
-    // (nhằm hiển thị giao diện Tạo Mật Khẩu (cho Google) hoặc Đổi Mật Khẩu (yêu cầu mật khẩu cũ)).
+    // Single profile get: allowed for author attribution on public posts/blogs/tools.
+    // Collection list/search: signed-in users ONLY (blocks unauthenticated scraping & user counting).
+    // Write (create/update/delete): owner only; prevents role/admin privilege escalation.
     match /Users/{userId} {
-      allow read: if true;
+      allow get: if true;
+      allow list: if isSignedIn();
 
-      allow create, update: if isOwner(userId);
+      allow create: if isOwner(userId)
+        && (!request.resource.data.keys().hasAny(['role']) || request.resource.data.role != 'admin');
+      allow update: if isOwner(userId)
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['role'])
+            || request.resource.data.role == resource.data.role);
       allow delete: if isOwner(userId);
+    }
+
+    /* ========= USER PRIVATE DATA (email, phone, settings, etc.) ========= */
+    match /UserPrivate/{userId} {
+      allow read, write: if isOwner(userId);
     }
 
     /* ========= FOLLOWS ========= */
@@ -177,9 +186,15 @@ service cloud.firestore {
           && hasValidFriendTags(request.resource.data)
         )
         || isValidReactionUpdate()
-        || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['saveCount'])
-        || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['shareCount'])
-        || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['commentCount'])
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['saveCount'])
+            && request.resource.data.saveCount is int
+            && request.resource.data.saveCount >= 0)
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['shareCount'])
+            && request.resource.data.shareCount is int
+            && request.resource.data.shareCount >= 0)
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['commentCount'])
+            && request.resource.data.commentCount is int
+            && request.resource.data.commentCount >= 0)
       );
 
       // Xóa: chỉ chủ post
@@ -231,10 +246,10 @@ service cloud.firestore {
           }
         }
 
-        // Comment reactions
+        // Comment reactions: only owner of the reaction doc may write
         match /reactions/{userId} {
           allow read: if true;
-          allow write: if isSignedIn();
+          allow write: if isOwner(userId);
         }
       }
     }
@@ -425,12 +440,14 @@ service cloud.firestore {
       }
 
       allow read: if true;
-      allow create: if isSignedIn();
+      allow create: if isSignedIn()
+        && request.resource.data.ownerId == request.auth.uid;
 
-      // Chủ group sửa mọi thứ, member khác chỉ có thể update members
+      // Chủ group sửa mọi thứ, member khác chỉ có thể update danh sách members hợp lệ
       allow update: if isSignedIn() && (
         request.auth.uid == resource.data.ownerId ||
-        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members'])
+        (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members'])
+          && request.resource.data.members is list)
       );
 
       allow delete: if isSignedIn()
@@ -521,10 +538,10 @@ service cloud.firestore {
             }
           }
 
-          // Comment reactions
+          // Comment reactions: only owner of the reaction doc may write
           match /reactions/{userId} {
             allow read: if true;
-            allow write: if isGroupMember();
+            allow write: if isGroupMember() && isOwner(userId);
           }
         }
       }
@@ -594,7 +611,8 @@ service cloud.firestore {
     /* ========= STORIES ========= */
     match /Stories/{storyId} {
       allow read: if true;
-      allow create: if isSignedIn();
+      allow create: if isSignedIn()
+        && request.resource.data.userId == request.auth.uid;
       allow update: if isSignedIn() && (
         request.auth.uid == resource.data.userId ||
         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['mediaFiles'])
@@ -733,12 +751,21 @@ service cloud.firestore {
 
     /* ========= ONLINE USERS ========= */
     match /OnlineUsers/{sessionId} {
-      allow read, write: if true;
+      allow read: if true;
+      allow create, update: if request.resource.data.keys().hasOnly(['lastActive', 'userId'])
+        && request.resource.data.lastActive is timestamp
+        && (
+          (isSignedIn() && request.resource.data.userId == request.auth.uid)
+          || (!isSignedIn() && request.resource.data.userId == 'guest')
+        );
+      allow delete: if (isSignedIn() && resource.data.userId == request.auth.uid)
+        || (!isSignedIn() && resource.data.userId == 'guest');
     }
 
     /* ========= SYSTEM STATS ========= */
     match /SystemStats/{statsId} {
-      allow read, write: if true;
+      allow read: if true;
+      allow write: if false;
     }
   }
 }

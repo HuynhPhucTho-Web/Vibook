@@ -1,7 +1,8 @@
 import { doc, getDoc, collection, query, where, documentId, getDocs } from "firebase/firestore";
 import { db } from "../components/firebase";
 
-const STORAGE_KEY = "vb_user_profiles_v1";
+const STORAGE_KEY = "vb_user_profiles_v2";
+const LEGACY_STORAGE_KEYS = ["vb_user_profiles_v1"];
 const CACHE_TTL_MS = 60 * 60 * 1000; // 1 hour persistent cache
 const userCache = new Map();
 const inFlightRequests = new Map();
@@ -9,6 +10,8 @@ const inFlightRequests = new Map();
 // Helper to safely load persisted user profiles from localStorage
 function initCacheFromStorage() {
   try {
+    // Purge legacy cache entries that may have stored user emails
+    LEGACY_STORAGE_KEYS.forEach((key) => localStorage.removeItem(key));
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return;
     const parsed = JSON.parse(raw);
@@ -21,7 +24,9 @@ function initCacheFromStorage() {
       });
     }
   } catch (e) {
-    console.warn("Failed to read user profiles from localStorage", e);
+    if (import.meta.env.DEV) {
+      console.warn("Failed to read user profiles from localStorage", e);
+    }
   }
 }
 
@@ -95,7 +100,7 @@ export async function getUserProfile(userId) {
 
       const data = snap.data();
       const fullName = `${data.firstName || ""} ${data.lastName || ""}`.trim();
-      const displayName = fullName || data.displayName || data.email || "Anonymous";
+      const displayName = fullName || data.displayName || "Anonymous";
       const photo = data.photo || data.photoURL || null;
 
       const profile = {
@@ -103,7 +108,6 @@ export async function getUserProfile(userId) {
         photo,
         firstName: data.firstName || "",
         lastName: data.lastName || "",
-        email: data.email || "",
       };
 
       userCache.set(userId, { profile, timestamp: Date.now() });
@@ -143,7 +147,7 @@ export async function batchGetUserProfiles(userIds) {
       snap.docs.forEach((d) => {
         const data = d.data();
         const fullName = `${data.firstName || ""} ${data.lastName || ""}`.trim();
-        const displayName = fullName || data.displayName || data.email || "Anonymous";
+        const displayName = fullName || data.displayName || "Anonymous";
         const photo = data.photo || data.photoURL || null;
         userCache.set(d.id, {
           profile: { displayName, photo, firstName: data.firstName || "", lastName: data.lastName || "" },

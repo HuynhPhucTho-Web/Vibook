@@ -52,10 +52,10 @@ const SearchResults = ({ theme, t, query, results, isSearching, onSelect, mode =
   if (isFriendsMode) {
     return (
       <div className="search-results-content">
-        <div className="search-results-summary">Tìm thấy {users.length} kết quả</div>
+        <div className="search-results-summary">Kết quả tìm kiếm bạn bè</div>
         {!!users.length && (
           <section className="search-result-section" aria-label="Bạn bè">
-            <div className="search-section-heading"><span>Bạn bè</span><span>{users.length}</span></div>
+            <div className="search-section-heading"><span>Bạn bè</span></div>
             {users.map((user) => (
               <Link key={`friend-${user.id}`} to={`/user/${user.id}`} className="search-result-item" onClick={onSelect}>
                 {user.photoURL || user.photo ? (
@@ -65,7 +65,7 @@ const SearchResults = ({ theme, t, query, results, isSearching, onSelect, mode =
                 )}
                 <span className="search-result-main">
                   <strong><Highlight text={user.displayName || `${user.firstName || ""} ${user.lastName || ""}`.trim() || "Người dùng"} query={query} /></strong>
-                  <small>{user.email || "Xem trang cá nhân"}</small>
+                  <small>Xem trang cá nhân</small>
                 </span>
                 <span className="search-result-kind">Bạn bè</span>
               </Link>
@@ -78,11 +78,11 @@ const SearchResults = ({ theme, t, query, results, isSearching, onSelect, mode =
 
   return (
     <div className="search-results-content">
-      <div className="search-results-summary">Tìm thấy {results.length} kết quả</div>
+      <div className="search-results-summary">Kết quả tìm kiếm</div>
 
       {!!users.length && (
         <section className="search-result-section" aria-label={t("users")}>
-          <div className="search-section-heading"><span>{t("users")}</span><span>{users.length}</span></div>
+          <div className="search-section-heading"><span>{t("users")}</span></div>
           {users.map((user) => (
             <Link key={`user-${user.id}`} to={`/user/${user.id}`} className="search-result-item" onClick={onSelect}>
               {user.photoURL || user.photo ? (
@@ -92,7 +92,7 @@ const SearchResults = ({ theme, t, query, results, isSearching, onSelect, mode =
               )}
               <span className="search-result-main">
                 <strong><Highlight text={user.displayName || `${user.firstName || ""} ${user.lastName || ""}`.trim() || t("anonymous")} query={query} /></strong>
-                <small>{user.email || "Xem trang cá nhân"}</small>
+                <small>Xem trang cá nhân</small>
               </span>
               <span className="search-result-kind">Hồ sơ</span>
             </Link>

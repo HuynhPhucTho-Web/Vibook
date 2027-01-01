@@ -6,7 +6,7 @@ import { getOptimizedCloudinaryUrl } from "../../utils/cloudinary";
 import { db } from "../firebase";
 import { doc, getDoc } from "firebase/firestore";
 
-const BlogDetail = ({ post, isFavorite, onToggleFavorite, t, getReadTime, tocItems, onBack }) => {
+const BlogDetail = ({ post, isFavorite, onToggleFavorite, t, getReadTime, tocItems, onBack: _onBack }) => {
   const favoriteCount = post.favoriteCount || 0;
   const [authorProfile, setAuthorProfile] = useState(null);
   const [avatarError, setAvatarError] = useState(false);

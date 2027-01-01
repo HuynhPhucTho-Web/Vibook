@@ -2,7 +2,7 @@ import React from "react";
 import { CheckCircle, Layers, Smartphone, Sparkles } from "lucide-react";
 
 export default function OtherStandards({ isLight, onBack }) {
-  const textColor = isLight ? "text-slate-800" : "text-slate-100";
+  const _textColor = isLight ? "text-slate-800" : "text-slate-100";
   const subTextColor = isLight ? "text-slate-600" : "text-slate-300";
   const borderColor = isLight ? "border-slate-200" : "border-zinc-800";
   const headerBg = isLight

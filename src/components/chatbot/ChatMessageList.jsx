@@ -98,7 +98,7 @@ const ChatMessageList = ({
   mascotSrc = "/images/mascot/mascot_1.png",
 }) => {
   const { theme } = useContext(ThemeContext) || { theme: "light" };
-  const isDark = theme === "dark";
+  const _isDark = theme === "dark";
   const bottomRef = useRef(null);
 
   useEffect(() => {

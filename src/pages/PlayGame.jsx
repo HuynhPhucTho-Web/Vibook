@@ -20,7 +20,7 @@ import "../style/game/Game.css";
 const Games = () => {
 
   const { theme } = useContext(ThemeContext);
-  const isDark = theme === "dark";
+  const _isDark = theme === "dark";
   const { t, language } = useContext(LanguageContext);
   const navigate = useNavigate();
   const cls = {

@@ -30,15 +30,31 @@ function UserDetailPage() {
     const unsubUser = onSnapshot(userRef, (snap) => {
       if (snap.exists()) {
         const udata = snap.data();
-        setUserDetails({ id: snap.id, ...udata });
-        const fullName = `${udata.firstName || ""} ${udata.lastName || ""}`.trim();
-        const displayName = fullName || udata.displayName || udata.email || "Anonymous";
-        const photo = udata.photo || udata.photoURL || null;
-        setUserProfileCache(snap.id, {
-          displayName,
-          photo,
+        const safeUser = {
+          id: snap.id,
           firstName: udata.firstName || "",
           lastName: udata.lastName || "",
+          displayName: udata.displayName || "",
+          photo: udata.photo || udata.photoURL || null,
+          photoURL: udata.photoURL || udata.photo || null,
+          coverPhoto: udata.coverPhoto || udata.cover || null,
+          cover: udata.cover || udata.coverPhoto || null,
+          bio: udata.bio || "",
+          role: udata.role || "",
+          university: udata.university || "",
+          school: udata.school || "",
+          location: udata.location || "",
+          website: udata.website || "",
+          createdAt: udata.createdAt || null,
+        };
+        setUserDetails(safeUser);
+        const fullName = `${safeUser.firstName} ${safeUser.lastName}`.trim();
+        const displayName = fullName || safeUser.displayName || "Anonymous";
+        setUserProfileCache(snap.id, {
+          displayName,
+          photo: safeUser.photo,
+          firstName: safeUser.firstName,
+          lastName: safeUser.lastName,
         });
       } else {
         toast.error("User not found");

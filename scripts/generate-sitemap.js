@@ -185,27 +185,8 @@ async function generate() {
   }
   console.log(`[Sitemap] Added ${productCount} active products.`);
 
-  // 6. Fetch Users (Profiles) from Firestore
-  console.log('[Sitemap] Fetching Users from Firestore...');
-  const dbUsers = await fetchCollection('Users');
-  let userCount = 0;
-  for (const doc of dbUsers) {
-    const uid = doc.name.split('/').pop();
-    urls.push({
-      loc: `${BASE_URL}/profile/${uid}`,
-      lastmod: currentDateStr,
-      changefreq: 'weekly',
-      priority: '0.5'
-    });
-    urls.push({
-      loc: `${BASE_URL}/user/${uid}`,
-      lastmod: currentDateStr,
-      changefreq: 'weekly',
-      priority: '0.5'
-    });
-    userCount += 2;
-  }
-  console.log(`[Sitemap] Added ${userCount} user profile URLs.`);
+  // 6. Skip enumerating individual user profiles in public sitemap to protect user privacy and hide total user count.
+  console.log('[Sitemap] Skipping individual user profile URLs for privacy.');
 
   // 7. Fetch Groups from Firestore
   console.log('[Sitemap] Fetching Groups from Firestore...');

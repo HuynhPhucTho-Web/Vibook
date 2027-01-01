@@ -15,7 +15,7 @@ export default function GlobalPlayer() {
     isDetailView,
     setIsDetailView,
     isAmbientMode,
-    setIsAmbientMode,
+    setIsAmbientMode: _setIsAmbientMode,
     ambientDim,
     setAmbientDim,
     ambientBlur,

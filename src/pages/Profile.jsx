@@ -98,15 +98,33 @@ function Profile() {
     const unsubUser = onSnapshot(doc(db, "Users", targetUid), (snap) => {
       if (snap.exists()) {
         const udata = snap.data();
-        setUserDetails({ id: targetUid, ...udata });
-        const fullName = `${udata.firstName || ""} ${udata.lastName || ""}`.trim();
-        const displayName = fullName || udata.displayName || udata.email || "Anonymous";
-        const photo = udata.photo || udata.photoURL || null;
-        setUserProfileCache(targetUid, {
-          displayName,
-          photo,
+        const isSelf = Boolean(auth.currentUser && auth.currentUser.uid === targetUid);
+        const safeUser = {
+          id: targetUid,
           firstName: udata.firstName || "",
           lastName: udata.lastName || "",
+          displayName: udata.displayName || "",
+          photo: udata.photo || udata.photoURL || null,
+          photoURL: udata.photoURL || udata.photo || null,
+          coverPhoto: udata.coverPhoto || udata.cover || null,
+          cover: udata.cover || udata.coverPhoto || null,
+          bio: udata.bio || "",
+          role: udata.role || "",
+          university: udata.university || "",
+          school: udata.school || "",
+          location: udata.location || "",
+          website: udata.website || "",
+          createdAt: udata.createdAt || null,
+          ...(isSelf ? { email: udata.email || auth.currentUser?.email || "" } : {}),
+        };
+        setUserDetails(safeUser);
+        const fullName = `${safeUser.firstName} ${safeUser.lastName}`.trim();
+        const displayName = fullName || safeUser.displayName || "Anonymous";
+        setUserProfileCache(targetUid, {
+          displayName,
+          photo: safeUser.photo,
+          firstName: safeUser.firstName,
+          lastName: safeUser.lastName,
         });
       } else {
         toast.error(t("userNotFound"));
@@ -258,16 +276,16 @@ function Profile() {
     try {
       await addDoc(collection(db, "FriendRequests"), {
         fromUserId: uid,
-        fromUserName: `${auth.currentUser.displayName || auth.currentUser.email}`,
+        fromUserName: auth.currentUser.displayName || "Người dùng ThoDev",
         fromUserPhoto: auth.currentUser.photoURL || null,
         toUserId: userDetails.id,
-        toUserName: `${userDetails.firstName || ""} ${userDetails.lastName || ""}`.trim() || userDetails.email,
+        toUserName: `${userDetails.firstName || ""} ${userDetails.lastName || ""}`.trim() || userDetails.displayName || "Người dùng ThoDev",
         toUserPhoto: userDetails.photo || null,
         status: "pending",
         createdAt: new Date(),
         updatedAt: new Date(),
       });
-      toast.success(t("friendRequestSentTo", { name: userDetails.firstName || userDetails.lastName || userDetails.email }));
+      toast.success(t("friendRequestSentTo", { name: userDetails.firstName || userDetails.lastName || userDetails.displayName || "người dùng" }));
     } catch (error) {
       console.error("Error sending friend request:", error);
       toast.error(t("failedToSendFriendRequest"));
@@ -287,7 +305,7 @@ function Profile() {
       if (isFollowing) {
         // Unfollow: delete the follow document
         await deleteDoc(followDocRef);
-        toast.success(t("unfollowed", { name: userDetails.firstName || userDetails.lastName || userDetails.email }));
+        toast.success(t("unfollowed", { name: userDetails.firstName || userDetails.lastName || userDetails.displayName || "người dùng" }));
       } else {
         // Follow: create a new follow document with specific ID
         await setDoc(followDocRef, {
@@ -295,7 +313,7 @@ function Profile() {
           toUserId: userDetails.id,
           createdAt: new Date(),
         });
-        toast.success(t("followed", { name: userDetails.firstName || userDetails.lastName || userDetails.email }));
+        toast.success(t("followed", { name: userDetails.firstName || userDetails.lastName || userDetails.displayName || "người dùng" }));
       }
     } catch (error) {
       console.error("Error toggling follow:", error);
@@ -316,7 +334,7 @@ function Profile() {
       "@type": "ProfilePage",
       "mainEntity": {
         "@type": "Person",
-        "name": `${userDetails.firstName || ""} ${userDetails.lastName || ""}`.trim() || userDetails.displayName || userDetails.email,
+        "name": `${userDetails.firstName || ""} ${userDetails.lastName || ""}`.trim() || userDetails.displayName || "Người dùng ThoDev",
         "image": userDetails.photoURL || userDetails.photo || "",
         "description": userDetails.bio || ""
       }

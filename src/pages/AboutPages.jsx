@@ -32,7 +32,7 @@ import OtherStandards from '../components/about/OtherStandards';
 
 export default function AboutPage() {
   const { theme } = useContext(ThemeContext);
-  const { t } = useContext(LanguageContext);
+  const { t: _t } = useContext(LanguageContext);
   const isLight = theme === 'light';
   const [activePolicy, setActivePolicy] = useState(null);
 

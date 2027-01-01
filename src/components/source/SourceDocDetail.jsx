@@ -47,7 +47,7 @@ export const getDocumentPreviewUrl = (url) => {
 };
 
 // Get the URL for downloading
-export const getDocumentDownloadUrl = (url, format = "auto") => {
+export const getDocumentDownloadUrl = (url, _format = "auto") => {
   if (!url) return "";
   const driveId = getGoogleDriveFileId(url);
   if (driveId) {

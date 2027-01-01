@@ -4,7 +4,6 @@ import { auth } from "../../components/firebase";
 import "bootstrap/dist/css/bootstrap.min.css";
 import { ThemeContext } from "../../context/ThemeContext";
 import { LanguageContext } from "../../context/LanguageContext";
-import { requireLogin } from "../../utils/requireLogin";
 import "../../style/Friends.css";
 import { useSearch } from "../../context/SearchContext";
 import SEO from "../../components/SEO";

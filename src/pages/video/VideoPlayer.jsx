@@ -8,7 +8,7 @@ function VideoPlayer() {
   const [videos, setVideos] = useState([]);
   const [selectedVideo, setSelectedVideo] = useState(null);
   const [loading, setLoading] = useState(false);
-  const { theme } = useContext(ThemeContext);
+  const { theme: _theme } = useContext(ThemeContext);
 
   // Hàm gọi API tìm kiếm
   const fetchVideos = async (query) => {

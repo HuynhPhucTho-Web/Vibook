@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { ThemeContext } from "../../context/ThemeContext";
 import { auth, db } from "../../components/firebase";
 import { addDoc, collection, serverTimestamp } from "firebase/firestore";
+import { toast } from "react-toastify";
 import { FaImage, FaVideo, FaFile, FaSmile } from "react-icons/fa";
 import Picker from "emoji-picker-react";
 import { requireLogin } from "../../utils/requireLogin";

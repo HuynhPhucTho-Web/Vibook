@@ -9,9 +9,9 @@ import {
   updateDoc,
   deleteDoc,
   getDoc,
-  getDocs,
-  orderBy,
-  limit,
+  getDocs as _getDocs,
+  orderBy as _orderBy,
+  limit as _limit,
   writeBatch,
 } from "firebase/firestore";
 import { toast } from "react-toastify";
@@ -48,9 +48,9 @@ const ALLOWED_NOTIFICATION_TYPES = [
 ];
 
 const Notifications = () => {
-  const { theme } = useContext(ThemeContext);
+  const { theme: _theme } = useContext(ThemeContext);
   const [notifications, setNotifications] = useState([]);
-  const [userDetails, setUserDetails] = useState(null);
+  const [_userDetails, setUserDetails] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isMarkingAll, setIsMarkingAll] = useState(false);
   const prevNotificationsRef = useRef([]);

@@ -132,7 +132,7 @@ export default function Sidebar() {
   const dragOffsetRef = useRef({ x: 0, y: 0 });
   const [isDraggingFab, setIsDraggingFab] = useState(false);
   const dragMovedRef = useRef(false);
-  const autoCloseTimerRef = useRef(null);
+  const _autoCloseTimerRef = useRef(null);
 
   useEffect(() => {
     const updateHeaderHeight = () => {
@@ -226,12 +226,12 @@ export default function Sidebar() {
     setIsDraggingFab(true);
   };
 
-  const handleFabMouseDown = (e) => {
+  const _handleFabMouseDown = (e) => {
     e.preventDefault();
     startDrag(e.clientX, e.clientY);
   };
 
-  const handleFabTouchStart = (e) => {
+  const _handleFabTouchStart = (e) => {
     const touch = e.touches[0];
     if (!touch) return;
     startDrag(touch.clientX, touch.clientY);
@@ -306,7 +306,7 @@ export default function Sidebar() {
     return t("loginToContinue");
   };
 
-  const handleLogout = async () => {
+  const _handleLogout = async () => {
     try {
       await auth.signOut();
       toast.success("Logged out successfully");

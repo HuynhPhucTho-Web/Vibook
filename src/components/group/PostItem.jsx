@@ -9,6 +9,8 @@ import {
   collection,
 } from "firebase/firestore";
 import { db } from "../../components/firebase";
+import { toast } from "react-toastify";
+import { confirmDialog } from "../../utils/confirmDialog";
 import { ThemeContext } from "../../context/ThemeContext";
 import { LanguageContext } from "../../context/LanguageContext";
 import { requireLogin } from "../../utils/requireLogin";
@@ -121,7 +123,7 @@ export default function GroupPostItem({
   }, [isEditing, localPost.content]);
 
   /** media list */
-  const media = useMemo(() => {
+  const _media = useMemo(() => {
     if (Array.isArray(localPost.mediaUrls)) {
       return localPost.mediaUrls.map((url) => ({
         url,

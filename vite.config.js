@@ -14,6 +14,7 @@ export default defineConfig({
   },
   envPrefix: ['VITE_REACT_APP_', 'VITE_'], // Cho phép cả tiền tố VITE_ và VITE_REACT_APP_
   build: {
+    sourcemap: false,
     rollupOptions: {
       output: {
         manualChunks(id) {

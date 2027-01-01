@@ -357,7 +357,7 @@ export const extractYouTubeVideoId = (input) => {
 
   // Regex trích xuất Video ID từ các định dạng liên kết YouTube
   const regExp =
-    /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?|shorts)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/i;
+    /(?:youtube\.com\/(?:[^/]+\/.+\/|(?:v|e(?:mbed)?|shorts)\/|.*[?&]v=)|youtu\.be\/)([^"&?/\s]{11})/i;
   const match = trimmed.match(regExp);
   return match ? match[1] : null;
 };

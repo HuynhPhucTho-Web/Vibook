@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useMemo, useState, useRef } from "react";
+import React, { useContext, useEffect, useState, useRef } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import {
   EmailAuthProvider,
@@ -36,7 +36,7 @@ const BACKGROUND_OPTIONS = [
 
 const Setting = () => {
   const navigate = useNavigate();
-  const location = useLocation();
+  const _location = useLocation();
   const { t, language, setLanguage } = useContext(LanguageContext);
   const { theme, setTheme, background, setBackground } = useContext(ThemeContext);
   const [currentUser, setCurrentUser] = useState(() => auth.currentUser);
@@ -380,8 +380,7 @@ const Setting = () => {
   const userDisplayName =
     currentUser?.displayName || dbUser?.name || "Anh Thợ Code";
 
-  const userEmail =
-    currentUser?.email || "thohpce181027@fpt.edu.vn";
+  const userEmail = currentUser?.email || "";
 
   const userRole =
     dbUser?.role || "Pro Dev";
@@ -1278,7 +1277,9 @@ const Setting = () => {
                             {userRole}
                           </span>
                         </div>
-                        <p className="font-body-md text-sm text-on-surface-variant m-0">{userEmail}</p>
+                        {userEmail && (
+                          <p className="font-body-md text-sm text-on-surface-variant m-0">{userEmail}</p>
+                        )}
                         <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-surface-container-lowest font-label-sm text-xs text-primary border border-primary/20">
                           <span className="material-symbols-outlined text-sm text-primary">school</span>
                           <span>{userSchool}</span>

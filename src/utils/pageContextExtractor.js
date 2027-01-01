@@ -159,13 +159,14 @@ export const getActivePageContext = () => {
     }
   }
 
-  // Debug log để kiểm tra trong Console (F12)
-  console.log("Astro Scanner - Đã đọc ngữ cảnh UI:", {
-    url: pathname,
-    title: pageTitle,
-    contentLength: finalContent.length,
-    preview: finalContent.slice(0, 200),
-  });
+  if (import.meta.env.DEV) {
+    // Debug log chỉ chạy trong môi trường dev
+    console.log("Astro Scanner - Đã đọc ngữ cảnh UI:", {
+      url: pathname,
+      title: pageTitle,
+      contentLength: finalContent.length,
+    });
+  }
 
   return {
     url: pathname,

@@ -142,7 +142,9 @@ function App() {
     const MIN_DISPLAY_TIME = 1100; // Đảm bảo hiệu ứng intro xuất hiện trọn vẹn
 
     const unsubscribe = auth.onAuthStateChanged((user) => {
-      console.log("Auth state changed:", user);
+      if (import.meta.env.DEV) {
+        console.log("Auth state changed:", user ? "signed_in" : "signed_out");
+      }
       setUser(user);
 
       const elapsed = Date.now() - startTime;

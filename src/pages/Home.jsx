@@ -142,7 +142,7 @@ function Home() {
           setUserDetails(userData);
           if (userData) {
             const fullName = `${userData.firstName || ""} ${userData.lastName || ""}`.trim();
-            const displayName = fullName || userData.displayName || userData.email || "Anonymous";
+            const displayName = fullName || userData.displayName || "Anonymous";
             const photo = userData.photo || userData.photoURL || null;
             setUserProfileCache(user.uid, {
               displayName,

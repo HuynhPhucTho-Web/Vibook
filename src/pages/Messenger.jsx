@@ -153,7 +153,7 @@ const Messenger = () => {
                   friendshipId: docSnap.id,
                   firstName: userSnap.data().firstName || 'Unknown',
                   lastName: userSnap.data().lastName || '',
-                  email: userSnap.data().email || '',
+                  // email intentionally omitted from client state
                   photo: userSnap.data().photo || null,
                   isOnline: Math.random() > 0.5,
                   lastSeen: Date.now() - Math.random() * 3600000,
@@ -486,8 +486,8 @@ const Messenger = () => {
     let result = users;
     if (searchTerm) {
       result = users.filter(user =>
-        `${user.firstName} ${user.lastName}`.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        user.email.toLowerCase().includes(searchTerm.toLowerCase())
+        `${user.firstName} ${user.lastName}`.toLowerCase().includes(searchTerm.toLowerCase())
+
       );
     }
 

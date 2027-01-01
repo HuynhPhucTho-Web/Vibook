@@ -9,7 +9,7 @@ const UserAvatar = React.memo(({ user, size = 40, showOnline = false }) => {
         setImageError(false);
     }, [user.photo, user.uid]);
 
-    const getInitials = (firstName, lastName) => {
+    const _getInitials = (firstName, lastName) => {
         const first = firstName?.charAt(0)?.toUpperCase() || '';
         const last = lastName?.charAt(0)?.toUpperCase() || '';
         return first + last || '?';
@@ -26,8 +26,6 @@ const UserAvatar = React.memo(({ user, size = 40, showOnline = false }) => {
         fontSize: `${size * 0.6}px`,
     };
 
-    console.log("UserAvatar: user.photo =", user.photo, "imageError =", imageError, "user =", user); // Added log
-
     return (
         <div className="position-relative flex-shrink-0">
             {user.photo && !imageError ? (
@@ -36,8 +34,7 @@ const UserAvatar = React.memo(({ user, size = 40, showOnline = false }) => {
                     alt={user.firstName}
                     className="rounded-circle border"
                     style={{ width: `${size}px`, height: `${size}px`, objectFit: "cover" }}
-                    onError={(e) => {
-                        console.error("UserAvatar: Image failed to load for user", user.uid, e); // Added error log
+                    onError={() => {
                         setImageError(true);
                     }}
                 />

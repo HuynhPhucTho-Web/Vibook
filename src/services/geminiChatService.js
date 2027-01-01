@@ -18,7 +18,9 @@ const _cachedGroqRaw = sessionStorage.getItem("vibook_active_groq_model") || nul
 const _isGroqExcluded = _cachedGroqRaw && MODEL_EXCLUDED_KEYWORDS.some((kw) => _cachedGroqRaw.toLowerCase().includes(kw));
 if (_isGroqExcluded) {
   sessionStorage.removeItem("vibook_active_groq_model");
-  console.info(`[Astro] Đã xóa model bị loại trừ khỏi cache: ${_cachedGroqRaw}`);
+  if (import.meta.env.DEV) {
+    console.info(`[Astro] Đã xóa model bị loại trừ khỏi cache: ${_cachedGroqRaw}`);
+  }
 }
 let cachedGroqModel = (_cachedGroqRaw && !_isGroqExcluded) ? _cachedGroqRaw : null;
 
@@ -27,7 +29,9 @@ const _cachedGeminiRaw = sessionStorage.getItem("vibook_active_gemini_model") ||
 if (_cachedGeminiRaw && !["gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash", "gemini-1.5-pro"].includes(_cachedGeminiRaw)) {
   sessionStorage.removeItem("vibook_active_gemini_model");
   sessionStorage.removeItem("vibook_active_gemini_ver");
-  console.info(`[Astro] Đã dọn dẹp cache Gemini cũ: ${_cachedGeminiRaw}`);
+  if (import.meta.env.DEV) {
+    console.info(`[Astro] Đã dọn dẹp cache Gemini cũ: ${_cachedGeminiRaw}`);
+  }
 }
 
 /**
@@ -73,7 +77,9 @@ export const getActiveGroqModel = async (apiKey) => {
     if (res.ok) {
       const data = await res.json();
       const availableIds = (data.data || []).map((m) => m.id);
-      console.log("Danh sách Groq models khả dụng cho tài khoản:", availableIds);
+      if (import.meta.env.DEV) {
+        console.log("Danh sách Groq models khả dụng cho tài khoản:", availableIds);
+      }
 
       // Danh sách ưu tiên theo thứ tự (ưu tiên model phổ thông, luôn mở cho mọi key)
       const priorityList = [
@@ -319,7 +325,9 @@ export const callGroqAPI = async (apiKey, messages, context) => {
           if (retryRes.ok) {
             cachedGroqModel = altModel;
             sessionStorage.setItem("vibook_active_groq_model", altModel);
-            console.log(`Đã chuyển thành công sang model: ${altModel}`);
+            if (import.meta.env.DEV) {
+              console.log(`Đã chuyển thành công sang model: ${altModel}`);
+            }
             const data = await retryRes.json();
             return data.choices?.[0]?.message?.content || "";
           }
@@ -367,7 +375,9 @@ export const queryGeminiModels = async (apiKey) => {
 
         if (available.length > 0) {
           const availableIds = available.map((m) => m.name.replace(/^models\//, ""));
-          console.log(`[Gemini] Models khả dụng qua ListModels (${ver}):`, availableIds);
+          if (import.meta.env.DEV) {
+            console.log(`[Gemini] Models khả dụng qua ListModels (${ver}):`, availableIds);
+          }
 
           // Danh sách ưu tiên theo thứ tự độ thông minh & tính khả dụng
           const priorityList = [
@@ -665,7 +675,7 @@ export const callGeminiAPI = async (apiKey, messages, context) => {
 export const sendMessageToGemini = async ({
   messages,
   context,
-  onStream = null,
+  onStream: _onStream = null,
 }) => {
   const geminiApiKey = getStoredApiKey();
   const groqApiKey = getStoredGroqApiKey();
@@ -683,7 +693,9 @@ export const sendMessageToGemini = async ({
         // Fallback sang Groq nếu có key
         if (groqApiKey) {
           try {
-            console.info("Đang tự động fallback sang Groq API...");
+            if (import.meta.env.DEV) {
+              console.info("Đang tự động fallback sang Groq API...");
+            }
             const groqReply = await callGroqAPI(groqApiKey, messages, context);
             return `*(⚠️ Lưu ý: Gemini API gặp sự cố. Astro đã chuyển sang Groq để trả lời bạn)*\n\n${groqReply}`;
           } catch (groqError) {
@@ -712,7 +724,9 @@ export const sendMessageToGemini = async ({
         console.warn("Groq API gặp lỗi:", groqError);
         if (geminiApiKey) {
           try {
-            console.info("Đang tự động fallback sang Gemini API...");
+            if (import.meta.env.DEV) {
+              console.info("Đang tự động fallback sang Gemini API...");
+            }
             const geminiReply = await callGeminiAPI(geminiApiKey, messages, context);
             return `*(⚠️ Lưu ý: Groq API gặp sự cố. Astro đã chuyển sang Gemini để trả lời bạn)*\n\n${geminiReply}`;
           } catch (geminiError) {
@@ -724,7 +738,7 @@ export const sendMessageToGemini = async ({
     } else if (geminiApiKey) {
       try {
         return await callGeminiAPI(geminiApiKey, messages, context);
-      } catch (geminiError) {
+      } catch (_geminiError) {
         return generateFallbackResponse(lastUserMsg, context);
       }
     }
@@ -734,7 +748,7 @@ export const sendMessageToGemini = async ({
   if (geminiApiKey) {
     try {
       return await callGeminiAPI(geminiApiKey, messages, context);
-    } catch (err) {
+    } catch (_err) {
       if (groqApiKey) {
         try {
           const groqReply = await callGroqAPI(groqApiKey, messages, context);
@@ -750,7 +764,7 @@ export const sendMessageToGemini = async ({
   if (groqApiKey) {
     try {
       return await callGroqAPI(groqApiKey, messages, context);
-    } catch (err) {
+    } catch (_err) {
       return generateFallbackResponse(lastUserMsg, context);
     }
   }

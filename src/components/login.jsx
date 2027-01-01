@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo, useContext } from "react";
+import React, { useEffect, useState, useContext } from "react";
 import {
   sendEmailVerification,
   signInWithEmailAndPassword,
@@ -19,7 +19,7 @@ import SEO from "./SEO";
 import { ThemeContext } from "../context/ThemeContext";
 
 function Login() {
-  const { theme, setTheme, toggleTheme } = useContext(ThemeContext) || { theme: "light", setTheme: () => {}, toggleTheme: () => {} };
+  const { theme, setTheme } = useContext(ThemeContext) || { theme: "light", setTheme: () => {} };
   const isDark = theme === "dark";
 
   const [email, setEmail] = useState("");

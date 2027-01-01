@@ -200,7 +200,7 @@ export function BlogPromoStrip({ blogs = [], isLight = false, title = "BÃ i viáº
   );
 }
 
-const PostItem = ({ post, auth, userDetails, onPostDeleted, handlePrivatePost, isDetailView = false, customBgColor = "" }) => {
+const PostItem = ({ post, auth, userDetails, onPostDeleted, handlePrivatePost: _handlePrivatePost, isDetailView = false, customBgColor = "" }) => {
   const { theme } = useContext(ThemeContext);
   const { t } = useContext(LanguageContext);
   const navigate = useNavigate();

@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect } from "react";
+import { confirmDialog } from "../../utils/confirmDialog";
 import {
   FaArrowLeft,
   FaArrowRight,
@@ -17,7 +18,7 @@ export default function SourceQuizDetail({ subject, isDark, language }) {
     return localStorage.getItem(`vibook_quiz_mode_${subject.id}`) || "practice";
   });
   const [quizFilter, setQuizFilter] = useState("all"); // "all" | "correct" | "wrong" | "unanswered" | "bookmarked"
-  const [quizSearch, setQuizSearch] = useState("");
+  const [quizSearch, _setQuizSearch] = useState("");
   const [currentIndex, setCurrentIndex] = useState(() => {
     const saved = localStorage.getItem(`vibook_quiz_index_${subject.id}`);
     return saved ? parseInt(saved, 10) : 0;

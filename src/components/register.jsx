@@ -14,7 +14,7 @@ import SEO from "./SEO";
 import { ThemeContext } from "../context/ThemeContext";
 
 function Register() {
-  const { theme, setTheme, toggleTheme } = useContext(ThemeContext) || { theme: "light", setTheme: () => {}, toggleTheme: () => {} };
+  const { theme, setTheme } = useContext(ThemeContext) || { theme: "light", setTheme: () => {} };
   const isDark = theme === "dark";
 
   const [email, setEmail] = useState("");

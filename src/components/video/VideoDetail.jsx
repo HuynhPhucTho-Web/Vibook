@@ -31,9 +31,9 @@ const timeAgo = (dateStr, lang) => {
 };
 
 const VideoDetail = ({ selectedVideo, videoStats, comments }) => {
-  const navigate = useNavigate();
+  const _navigate = useNavigate();
   const {
-    setIsMinimized,
+    setIsMinimized: _setIsMinimized,
     setIsDetailView,
     setSelectedVideo,
     isAmbientMode,

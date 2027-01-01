@@ -37,7 +37,7 @@ export const uploadToCloudinary = async (file, options = {}) => {
 };
 
 // Optional: Cloudinary URL builder (nếu cần transform)
-export const cloudinaryUrl = (publicId, options = {}) => {
+export const cloudinaryUrl = (publicId, _options = {}) => {
   // Sử dụng @cloudinary/url-gen nếu cần
   return `https://res.cloudinary.com/${import.meta.env.VITE_REACT_APP_CLOUDINARY_CLOUD_NAME}/image/upload/${publicId}`;
 };

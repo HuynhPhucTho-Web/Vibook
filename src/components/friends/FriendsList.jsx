@@ -50,8 +50,11 @@ const FriendsList = ({ currentUser }) => {
             return {
               uid: friendId,
               friendshipId: docSnap.id,
-              displayName: `${userData.firstName || ""} ${userData.lastName || ""}`.trim() || "Unknown User",
-              ...userData,
+              displayName:
+                `${userData.firstName || ""} ${userData.lastName || ""}`.trim() ||
+                userData.displayName ||
+                "Unknown User",
+              photo: userData.photo || userData.photoURL || null,
             };
           });
 

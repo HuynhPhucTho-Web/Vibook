@@ -25,7 +25,7 @@ const FindFriends = ({ currentUser }) => {
   const [loading, setLoading] = useState(true);
   const [sentRequests, setSentRequests] = useState(new Set());
   const [friends, setFriends] = useState(new Set());
-  const [showAll, setShowAll] = useState(false);
+  const [visibleCount, setVisibleCount] = useState(10);
   const [currentUserProfile, setCurrentUserProfile] = useState(null);
   const [sendingId, setSendingId] = useState(null);
 
@@ -39,11 +39,19 @@ const FindFriends = ({ currentUser }) => {
       doc(db, "Users", currentUser.uid),
       (docSnap) => {
         if (docSnap.exists()) {
-          setCurrentUserProfile(docSnap.data());
+          const data = docSnap.data();
+          setCurrentUserProfile({
+            firstName: data.firstName || "",
+            lastName: data.lastName || "",
+            displayName: data.displayName || "",
+            photo: data.photo || data.photoURL || null,
+          });
         }
       },
       (error) => {
-        console.error("Error loading current user profile:", error);
+        if (import.meta.env.DEV) {
+          console.error("Error loading current user profile:", error);
+        }
       }
     );
 
@@ -51,6 +59,12 @@ const FindFriends = ({ currentUser }) => {
   }, [currentUser]);
 
   useEffect(() => {
+    if (!currentUser) {
+      setUsers([]);
+      setLoading(false);
+      return undefined;
+    }
+
     const usersQuery = query(
       collection(db, "Users"),
       orderBy("firstName"),
@@ -61,18 +75,27 @@ const FindFriends = ({ currentUser }) => {
       usersQuery,
       (snapshot) => {
         const allUsers = snapshot.docs
-          .map((docSnap) => ({
-            uid: docSnap.id,
-            ...docSnap.data(),
-          }))
-          .filter((user) => !currentUser || user.uid !== currentUser.uid);
+          .map((docSnap) => {
+            const data = docSnap.data();
+            // Only keep non-sensitive public fields in client state
+            return {
+              uid: docSnap.id,
+              firstName: data.firstName || "",
+              lastName: data.lastName || "",
+              displayName: data.displayName || "",
+              photo: data.photo || data.photoURL || null,
+            };
+          })
+          .filter((user) => user.uid !== currentUser.uid);
 
         setUsers(allUsers);
         setLoading(false);
       },
       (error) => {
-        console.error("Error loading users:", error);
-        toast.error("Không tải được danh sách người dùng (kiểm tra Firestore rules).");
+        if (import.meta.env.DEV) {
+          console.error("Error loading users:", error);
+        }
+        toast.error("Không tải được danh sách người dùng.");
         setLoading(false);
       },
     );
@@ -157,8 +180,7 @@ const FindFriends = ({ currentUser }) => {
       const senderName =
         senderFullName ||
         activeUser.displayName ||
-        activeUser.email ||
-        "Unknown User";
+        "Người dùng ThoDev";
       const senderPhoto = currentUserProfile?.photo || activeUser.photoURL || null;
 
       await addDoc(collection(db, "FriendRequests"), {
@@ -185,30 +207,42 @@ const FindFriends = ({ currentUser }) => {
 
   const filteredUsers = users.filter((user) => {
     if (!searchTerm) return true;
-    const fullName = `${user.firstName || ""} ${user.lastName || ""}`.toLowerCase();
-    const email = (user.email || "").toLowerCase();
+    const fullName = `${user.firstName || ""} ${user.lastName || ""} ${user.displayName || ""}`.toLowerCase();
     const search = searchTerm.toLowerCase();
 
     const searchWords = search.split(/\s+/).filter((word) => word.length > 0);
     const nameWords = fullName.split(/\s+/).filter((word) => word.length > 0);
 
-    const matchesName = searchWords.every(
+    return searchWords.every(
       (searchWord) =>
         nameWords.some((nameWord) => nameWord.includes(searchWord)) ||
         fullName.includes(searchWord),
     );
-    const matchesEmail = searchWords.every((searchWord) => email.includes(searchWord));
-
-    return matchesName || matchesEmail;
   });
 
-  const displayedUsers = showAll ? filteredUsers : filteredUsers.slice(0, 10);
-  const hasMoreUsers = filteredUsers.length > 10;
+  const displayedUsers = filteredUsers.slice(0, visibleCount);
+  const hasMoreUsers = filteredUsers.length > visibleCount;
 
   if (loading) {
     return (
       <div className="d-flex justify-content-center py-4">
         <div className="spinner-border text-primary" role="status"></div>
+      </div>
+    );
+  }
+
+  if (!currentUser) {
+    return (
+      <div className="friends-page__empty">
+        <p className="mb-3">Đăng nhập để tìm kiếm và kết nối với bạn bè trên ThoDev.</p>
+        <button
+          type="button"
+          className="vb-btn vb-btn--primary vb-btn--sm"
+          onClick={() => navigate("/login", { state: { from: "/friends" } })}
+        >
+          <FaUserPlus />
+          Đăng nhập
+        </button>
       </div>
     );
   }
@@ -226,21 +260,20 @@ const FindFriends = ({ currentUser }) => {
           {displayedUsers.map((user) => {
             const isFriend = friends.has(user.uid);
             const hasSentRequest = sentRequests.has(user.uid);
-            const fullName = `${user.firstName || ""} ${user.lastName || ""}`.trim() || "Unknown User";
-
-            // Mask PII for guests to protect privacy
-            const displayPhoto = currentUser ? user.photo : null;
-            const displayFullName = currentUser ? fullName : "Người dùng ThoDev";
+            const fullName =
+              `${user.firstName || ""} ${user.lastName || ""}`.trim() ||
+              user.displayName ||
+              "Người dùng ThoDev";
 
             return (
               <div key={user.uid} className="friend-card">
                 <div className="friend-card__body">
                   <div className="friend-card__header">
                     <div className="friend-card__avatar">
-                      {displayPhoto ? (
+                      {user.photo ? (
                         <img
-                          src={getOptimizedCloudinaryUrl(displayPhoto, 120)}
-                          alt={`Avatar của ${displayFullName}`}
+                          src={getOptimizedCloudinaryUrl(user.photo, 120)}
+                          alt={`Avatar của ${fullName}`}
                           loading="lazy"
                           decoding="async"
                         />
@@ -249,7 +282,7 @@ const FindFriends = ({ currentUser }) => {
                       )}
                     </div>
                     <div className="friend-card__meta">
-                      <div className="friend-card__name">{displayFullName}</div>
+                      <div className="friend-card__name">{fullName}</div>
                       <div className="friend-card__subtitle">
                         {isFriend ? "Already friends" : hasSentRequest ? "Request sent" : "Discover"}
                       </div>
@@ -281,14 +314,14 @@ const FindFriends = ({ currentUser }) => {
         </div>
       )}
 
-      {hasMoreUsers && !showAll && (
+      {hasMoreUsers && (
         <div className="text-center mt-4">
           <button
             type="button"
             className="vb-btn vb-btn--ghost"
-            onClick={() => setShowAll(true)}
+            onClick={() => setVisibleCount((prev) => prev + 10)}
           >
-            See More ({filteredUsers.length - 10} more users)
+            Xem thêm
           </button>
         </div>
       )}

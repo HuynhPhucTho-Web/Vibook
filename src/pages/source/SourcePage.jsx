@@ -1,4 +1,4 @@
-import React, { useState, useContext } from "react";
+import React, { useContext } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { sourceData } from "./sourceData";
 import SourceDetail from "../../components/source/SourceDetail";

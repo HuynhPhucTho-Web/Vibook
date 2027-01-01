@@ -12,11 +12,11 @@ import {
   doc,
   serverTimestamp,
   getDoc,
-  getDocs,
+  getDocs as _getDocs,
   orderBy,
-  where,
+  where as _where,
   limit,
-  startAt,
+  startAt as _startAt,
 } from "firebase/firestore";
 import { toast } from "react-toastify";
 import { ThemeContext } from "../context/ThemeContext";
@@ -88,9 +88,9 @@ const Events = () => {
   const [showDetailsModal, setShowDetailsModal] = useState(false);
   const [selectedEvent, setSelectedEvent] = useState(null);
   const [participantsData, setParticipantsData] = useState([]);
-  const isDark = theme === "dark";
+  const _isDark = theme === "dark";
 
-  const cls = {
+  const _cls = {
     page: "",
     surface: "vb-glass rounded-xl p-4",
     border: "border border-purple-500/20",
@@ -147,7 +147,7 @@ const Events = () => {
 
 
 
-  const isSearchActive = !!search.trim();
+  const _isSearchActive = !!search.trim();
 
   const [activeTab, setActiveTab] = useState("upcoming"); // "upcoming" or "past"
 
@@ -236,7 +236,7 @@ const Events = () => {
     return currentPage * 6 < filteredEvents.length;
   }, [currentPage, filteredEvents]);
 
-  const totalEvents = filteredEvents.length;
+  const _totalEvents = filteredEvents.length;
 
   // Create event
   const handleCreateEvent = useCallback(
@@ -1094,7 +1094,7 @@ const Events = () => {
               <div className="space-y-3">
                 {participantsData.map((user) => {
                   const displayPhoto = auth.currentUser ? user.photoURL : null;
-                  const displayDisplayName = auth.currentUser ? (user.displayName || user.email) : "Thành viên ThoDev";
+                  const displayDisplayName = auth.currentUser ? (user.displayName || "Thành viên ThoDev") : "Thành viên ThoDev";
                   return (
                     <div key={user.uid} className="flex items-center gap-3 p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
                       {displayPhoto ? (

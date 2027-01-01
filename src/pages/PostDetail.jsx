@@ -9,7 +9,7 @@ import SEO from "../components/SEO";
 import "../style/Home.css";
 
 function PostDetail() {
-  const { theme } = useContext(ThemeContext);
+  const { theme: _theme } = useContext(ThemeContext);
   const { postId } = useParams();
   const [post, setPost] = useState(null);
   const [userDetails, setUserDetails] = useState(null);
@@ -64,7 +64,7 @@ function PostDetail() {
       if (post.createdAt) {
         publishDate = post.createdAt.toDate ? post.createdAt.toDate().toISOString() : new Date(post.createdAt).toISOString();
       }
-    } catch (err) {
+    } catch (_err) {
       // ignore
     }
     return {

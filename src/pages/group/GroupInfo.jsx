@@ -8,7 +8,7 @@ const GroupInfo = () => {
   const { groupId } = useParams();
   const [group, setGroup] = useState(null);
   const [loading, setLoading] = useState(true);
-  const { t } = useContext(LanguageContext);
+  const { t: _t } = useContext(LanguageContext);
 
   useEffect(() => {
     const fetchGroup = async () => {

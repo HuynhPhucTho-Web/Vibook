@@ -89,7 +89,7 @@ const normalizeSearchText = (str) =>
 
 export default function ToolsPage() {
   const { theme } = useContext(ThemeContext);
-  const isDark = theme === "dark";
+  const _isDark = theme === "dark";
   const { language } = useContext(LanguageContext);
 
   // Search context integration (Header search bar only)
@@ -651,14 +651,12 @@ export default function ToolsPage() {
           updatedAt: new Date().toISOString(),
         };
 
-        let updatedRemote = false;
         if (currentUser && !editingTool.id.startsWith("default-") && !editingTool.id.startsWith("local-")) {
           try {
             await updateDoc(doc(db, "Tools", editingTool.id), {
               ...updatedData,
               updatedAt: serverTimestamp(),
             });
-            updatedRemote = true;
           } catch (err) {
             console.warn("Update remote failed, will update locally:", err);
           }

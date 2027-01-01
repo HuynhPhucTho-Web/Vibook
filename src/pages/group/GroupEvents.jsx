@@ -2,6 +2,7 @@ import React, { useEffect, useState, useContext } from "react";
 import { useParams } from "react-router-dom";
 import { collection, onSnapshot, query, orderBy, doc, getDoc, updateDoc } from "firebase/firestore";
 import { db, auth } from "../../components/firebase";
+import { toast } from "react-toastify";
 import {LanguageContext} from "../../context/LanguageContext";
 import AddButton from "../../components/common/AddButton";
 
@@ -10,7 +11,7 @@ const GroupEvents = () => {
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [group, setGroup] = useState(null);
-  const { t } = useContext(LanguageContext);
+  const { t: _t } = useContext(LanguageContext);
 
   const isOwner = auth.currentUser && group && auth.currentUser.uid === group.ownerId;
 
@@ -50,7 +51,7 @@ const GroupEvents = () => {
     }
   };
 
-  const leaveEvent = async (eventId) => {
+  const leaveEvent = async (_eventId) => {
     if (!isOwner) return;
     // similar leave logic
     toast.info("Leave event feature not fully implemented yet (demo)");

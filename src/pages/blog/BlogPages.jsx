@@ -13,7 +13,7 @@ import {
   deleteDoc,
   increment,
   limit,
-  startAt,
+  startAt as _startAt,
   startAfter,
   setDoc,
   onSnapshot,
@@ -166,7 +166,7 @@ const BlogPages = () => {
   const [tagsList, setTagsList] = useState([]);
   const { keyword: searchTerm, setSearchConfig } = useSearch();
   const [selectedCategory, setSelectedCategory] = useState(() => cachedBlogState?.selectedCategory ?? null);
-  const [selectedTags, setSelectedTags] = useState(() => cachedBlogState?.selectedTags ?? []);
+  const [selectedTags, _setSelectedTags] = useState(() => cachedBlogState?.selectedTags ?? []);
   const [sortBy, setSortBy] = useState(() => cachedBlogState?.sortBy ?? "newest");
   const [showFavoritesOnly, setShowFavoritesOnly] = useState(() => cachedBlogState?.showFavoritesOnly ?? false);
   const [currentPage, setCurrentPage] = useState(() => cachedBlogState?.currentPage ?? 1);
@@ -878,7 +878,7 @@ const BlogPages = () => {
         toast.success(t("postCreated") || "Post created successfully");
       }
       closeModal();
-    } catch (e) {
+    } catch (_e) {
       console.error(e);
       toast.error(t("postError") || "Error saving post");
     } finally {
@@ -897,7 +897,7 @@ const BlogPages = () => {
       await deleteDoc(doc(db, "BlogPosts", postId));
       setPosts((prev) => prev.filter((p) => p.id !== postId));
       toast.success(t("blogPostDeleted"));
-    } catch (e) {
+    } catch (_e) {
       toast.error(t("postDeleteFailed"));
     }
   };
@@ -1009,7 +1009,7 @@ const BlogPages = () => {
               const favsQ = query(collection(db, "FavoriteBlogs"), where("blogId", "==", postDoc.id));
               const favsSnap = await getDocs(favsQ);
               favCount = favsSnap.size;
-            } catch (err) {
+            } catch (_err) {
               favCount = postData.favoriteCount || 0;
             }
 
@@ -1031,7 +1031,7 @@ const BlogPages = () => {
               const favsQ = query(collection(db, "FavoriteBlogs"), where("blogId", "==", staticPost.id));
               const favsSnap = await getDocs(favsQ);
               favCount = favsSnap.size;
-            } catch (err) {
+            } catch (_err) {
               favCount = staticPost.favoriteCount || 0;
             }
             setCurrentPost({ ...staticPost, favoriteCount: favCount });
@@ -1047,7 +1047,7 @@ const BlogPages = () => {
               const favsQ = query(collection(db, "FavoriteBlogs"), where("blogId", "==", staticPost.id));
               const favsSnap = await getDocs(favsQ);
               favCount = favsSnap.size;
-            } catch (err) {
+            } catch (_err) {
               favCount = staticPost.favoriteCount || 0;
             }
             setCurrentPost({ ...staticPost, favoriteCount: favCount });
@@ -1137,7 +1137,7 @@ const BlogPages = () => {
       if (currentPost.createdAt) {
         publishDate = currentPost.createdAt.toISOString ? currentPost.createdAt.toISOString() : new Date(currentPost.createdAt).toISOString();
       }
-    } catch (err) {
+    } catch (_err) {
       // ignore
     }
     return {

@@ -440,6 +440,10 @@ const Header = () => {
       const userTerm = keyword.toLocaleLowerCase();
       try {
         if (searchMode === "friends") {
+          if (!auth.currentUser) {
+            if (!cancelled) setSearchResults([]);
+            return;
+          }
           const snapshot = await getDocs(
             query(
               collection(db, "Users"),
@@ -449,25 +453,34 @@ const Header = () => {
             ),
           );
           if (!cancelled) {
-            const users = snapshot.docs.map((item) => ({
-              id: item.id,
-              ...item.data(),
-              type: "user",
-            }));
+            const users = snapshot.docs.map((item) => {
+              const data = item.data();
+              return {
+                id: item.id,
+                firstName: data.firstName || "",
+                lastName: data.lastName || "",
+                displayName: data.displayName || "",
+                photo: data.photo || null,
+                photoURL: data.photoURL || null,
+                type: "user",
+              };
+            });
             setSearchResults(users);
           }
           return;
         }
 
         const requests = await Promise.allSettled([
-          getDocs(
-            query(
-              collection(db, "Users"),
-              where("displayName_lowercase", ">=", userTerm),
-              where("displayName_lowercase", "<=", `${userTerm}\uf8ff`),
-              limit(6),
-            ),
-          ),
+          auth.currentUser
+            ? getDocs(
+                query(
+                  collection(db, "Users"),
+                  where("displayName_lowercase", ">=", userTerm),
+                  where("displayName_lowercase", "<=", `${userTerm}\uf8ff`),
+                  limit(6),
+                ),
+              )
+            : Promise.resolve({ docs: [] }),
           getDocs(
             query(
               collection(db, "Posts"),
@@ -489,11 +502,18 @@ const Header = () => {
 
         const users =
           requests[0].status === "fulfilled"
-            ? requests[0].value.docs.map((item) => ({
-                id: item.id,
-                ...item.data(),
-                type: "user",
-              }))
+            ? requests[0].value.docs.map((item) => {
+                const data = item.data();
+                return {
+                  id: item.id,
+                  firstName: data.firstName || "",
+                  lastName: data.lastName || "",
+                  displayName: data.displayName || "",
+                  photo: data.photo || null,
+                  photoURL: data.photoURL || null,
+                  type: "user",
+                };
+              })
             : [];
         const indexedPosts =
           requests[1].status === "fulfilled" ? requests[1].value.docs : [];

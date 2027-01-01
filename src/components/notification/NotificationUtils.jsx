@@ -150,7 +150,7 @@ export const createNotificationIfNotExists = async (notificationData) => {
         if (existingDoc.exists()) {
           return;
         }
-      } catch (readErr) {
+      } catch (_readErr) {
         // Bỏ qua lỗi đọc nếu có hạn chế rules
       }
 

@@ -1,5 +1,6 @@
 import React, { useState, useContext } from 'react';
 import { Link } from 'react-router-dom';
+import { toast } from 'react-toastify';
 import { FaCreditCard, FaTruck, FaMapMarkerAlt, FaArrowLeft } from 'react-icons/fa';
 import { ThemeContext } from '../../context/ThemeContext';
 import '../../style/store/CheckoutPage.css';
@@ -33,7 +34,6 @@ const CheckoutPage = () => {
   const handleSubmit = (e) => {
     e.preventDefault();
     // TODO: Implement order submission
-    console.log('Order submitted:', { formData, orderItems });
     toast.success('Order placed successfully!');
   };
 

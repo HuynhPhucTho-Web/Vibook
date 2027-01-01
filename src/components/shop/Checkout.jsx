@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { toast } from 'react-toastify';
 import { FaCreditCard, FaMapMarkerAlt } from 'react-icons/fa';
 
 const Checkout = () => {
@@ -30,7 +31,6 @@ const Checkout = () => {
   const handleSubmit = (e) => {
     e.preventDefault();
     // TODO: Implement order submission
-    console.log('Order submitted:', { formData, orderItems });
     toast.success('Order placed successfully!');
   };
 
